@@ -1,0 +1,61 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ClientController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PaiementController;
+use App\Http\Controllers\ProduitController;
+use App\Http\Controllers\VenteController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\FournisseurController;
+use App\Http\Controllers\RapportController;
+
+// Page d'accueil publique
+Route::view('/', 'accueil')->name('accueil');
+
+// Changement de langue (français / lingala)
+Route::get('/langue/{locale}', function (string $locale) {
+    session(['locale' => $locale]);
+    return back();
+})->whereIn('locale', ['fr', 'ln'])->name('langue');
+
+// Connexion
+Route::get('/connexion', [AuthController::class, 'formulaire'])->name('login')->middleware('guest');
+Route::post('/connexion', [AuthController::class, 'connecter'])->middleware(['guest', 'throttle:5,1']);
+Route::post('/deconnexion', [AuthController::class, 'deconnecter'])->name('logout')->middleware('auth');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/produits', [ProduitController::class, 'index'])->name('produits.index');
+
+    // Réservé au gérant
+    Route::middleware('can:gerer')->group(function () {
+        Route::get('/tableau-de-bord', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/produits/archives', [ProduitController::class, 'archives'])->name('produits.archives');
+        Route::get('/produits/creer', [ProduitController::class, 'create'])->name('produits.create');
+        Route::post('/produits', [ProduitController::class, 'store'])->name('produits.store');
+        Route::get('/produits/{produit}/modifier', [ProduitController::class, 'edit'])->name('produits.edit');
+        Route::put('/produits/{produit}', [ProduitController::class, 'update'])->name('produits.update');
+        Route::delete('/produits/{produit}', [ProduitController::class, 'archiver'])->name('produits.archiver');
+        Route::post('/produits/{produit}/restaurer', [ProduitController::class, 'restaurer'])->name('produits.restaurer');
+        Route::resource('fournisseurs', FournisseurController::class)->parameters(['fournisseurs' => 'fournisseur']);
+        Route::get('/rapports', [RapportController::class, 'index'])->name('rapports.index');
+
+        Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
+    });
+
+    // Clients
+    Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
+    Route::get('/clients/creer', [ClientController::class, 'create'])->name('clients.create');
+    Route::post('/clients', [ClientController::class, 'store'])->name('clients.store');
+    Route::get('/clients/{client}', [ClientController::class, 'show'])->name('clients.show');
+    Route::get('/clients/{client}/modifier', [ClientController::class, 'edit'])->name('clients.edit');
+    Route::put('/clients/{client}', [ClientController::class, 'update'])->name('clients.update');
+    Route::post('/clients/{client}/paiements', [PaiementController::class, 'store'])->name('paiements.store');
+
+    // Ventes
+    Route::get('/ventes', [VenteController::class, 'index'])->name('ventes.index');
+    Route::get('/ventes/creer', [VenteController::class, 'create'])->name('ventes.create');
+    Route::post('/ventes', [VenteController::class, 'store'])->name('ventes.store');
+    Route::get('/ventes/{vente}', [VenteController::class, 'show'])->name('ventes.show');
+});
