@@ -1,0 +1,118 @@
+@extends('layouts.app')
+
+@section('titre', __('Rapports'))
+
+@section('contenu')
+@php
+    $fcfa = fn ($n) => number_format($n, 0, ',', ' ') . ' FCFA';
+    $debut = \Carbon\Carbon::parse($du)->format('d/m/Y');
+    $fin = \Carbon\Carbon::parse($au)->format('d/m/Y');
+    $moisDernier = now()->subMonthNoOverflow();
+    $raccourcis = [
+        __("Aujourd'hui") => [now()->toDateString(), now()->toDateString()],
+        __('Ce mois')     => [now()->startOfMonth()->toDateString(), now()->toDateString()],
+        __('Mois dernier') => [$moisDernier->copy()->startOfMonth()->toDateString(), $moisDernier->copy()->endOfMonth()->toDateString()],
+    ];
+@endphp
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">{{ __("Rapport d'activité") }}</h1>
+        <div class="text-muted">{{ __('Rapport du :du au :au', ['du' => $debut, 'au' => $fin]) }} · {{ config('app.name') }}</div>
+    </div>
+    <button type="button" class="btn btn-outline-primary no-print" onclick="window.print()"><i class="bi bi-printer me-1"></i>{{ __('Imprimer') }}</button>
+</div>
+
+<form method="GET" action="{{ route('rapports.index') }}" class="carte p-3 mb-3 no-print">
+    <div class="row g-2 align-items-end">
+        <div class="col-6 col-md-2"><label class="form-label small mb-1" for="du">{{ __('Du') }}</label><input type="date" id="du" name="du" value="{{ $du }}" class="form-control"></div>
+        <div class="col-6 col-md-2"><label class="form-label small mb-1" for="au">{{ __('Au') }}</label><input type="date" id="au" name="au" value="{{ $au }}" class="form-control"></div>
+        <div class="col-12 col-md-2 d-grid"><button class="btn btn-primary">{{ __('Afficher') }}</button></div>
+        <div class="col-12 col-md-6 d-flex flex-wrap gap-2 justify-content-md-end">
+            @foreach ($raccourcis as $libelle => [$a, $b])
+                <a class="btn btn-sm btn-outline-secondary" href="{{ route('rapports.index', ['du' => $a, 'au' => $b]) }}">{{ $libelle }}</a>
+            @endforeach
+        </div>
+    </div>
+</form>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-xl-3"><div class="carte p-3 h-100"><div class="text-muted small text-uppercase">{{ __('Nombre de ventes') }}</div><div class="fs-4 fw-bold">{{ $resume->nb }}</div></div></div>
+    <div class="col-6 col-xl-3"><div class="carte p-3 h-100"><div class="text-muted small text-uppercase">{{ __('Total des ventes') }}</div><div class="fs-4 fw-bold">{{ $fcfa($resume->total) }}</div>
+        <div class="small text-muted">{{ __('Dont comptant') }} : {{ $fcfa($resume->comptant) }}<br>{{ __('Dont à crédit') }} : {{ $fcfa($resume->credit) }}</div></div></div>
+    <div class="col-6 col-xl-3"><div class="carte p-3 h-100"><div class="text-muted small text-uppercase">{{ __('Argent encaissé') }}</div><div class="fs-4 fw-bold text-success">{{ $fcfa($totalEncaisse) }}</div>
+        <div class="small text-muted">{{ __('(comptant + dettes payées)') }}</div></div></div>
+    <div class="col-6 col-xl-3"><div class="carte p-3 h-100"><div class="text-muted small text-uppercase">{{ __('Dettes en cours') }}</div><div class="fs-4 fw-bold {{ $dettes > 0 ? 'text-danger' : 'text-success' }}">{{ $fcfa($dettes) }}</div></div></div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-6">
+        <div class="carte p-4 h-100">
+            <h2 class="h6 text-uppercase text-muted mb-3">{{ __('Produits les plus vendus') }}</h2>
+            @forelse ($plusVendus as $i => $l)
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span><span class="text-muted me-2">{{ $i + 1 }}.</span>{{ $l->nom }}</span>
+                    <span><strong>{{ __(':qte vendu(s)', ['qte' => $l->qte_vendue]) }}</strong> · {{ $fcfa($l->montant) }}</span>
+                </div>
+            @empty
+                <p class="text-muted mb-0">{{ __('Aucune donnée sur cette période.') }}</p>
+            @endforelse
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="carte p-4 h-100">
+            <h2 class="h6 text-uppercase text-muted mb-3">{{ __('Ventes par catégorie') }}</h2>
+            @php($totalCat = max(1, $parCategorie->sum('montant')))
+            @forelse ($parCategorie as $l)
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small">
+                        <span>{{ __($categories[$l->categorie] ?? $l->categorie) }}</span>
+                        <span class="fw-semibold">{{ $fcfa($l->montant) }} · {{ round($l->montant / $totalCat * 100) }} %</span>
+                    </div>
+                    <div class="progress" style="height:8px"><div class="progress-bar bg-success" style="width: {{ round($l->montant / $totalCat * 100) }}%"></div></div>
+                </div>
+            @empty
+                <p class="text-muted mb-0">{{ __('Aucune donnée sur cette période.') }}</p>
+            @endforelse
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="carte p-4 h-100">
+            <h2 class="h6 text-uppercase text-muted mb-3">{{ __('Ventes par vendeur') }}</h2>
+            @forelse ($parVendeur as $l)
+                <div class="d-flex justify-content-between border-bottom py-2"><span>{{ $l->name }} <small class="text-muted">({{ __(':count vente(s)', ['count' => $l->nb]) }})</small></span><strong>{{ $fcfa($l->montant) }}</strong></div>
+            @empty
+                <p class="text-muted mb-0">{{ __('Aucune donnée sur cette période.') }}</p>
+            @endforelse
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="carte p-4 h-100">
+            <h2 class="h6 text-uppercase text-muted mb-3">{{ __('Paiements reçus par mode') }}</h2>
+            @forelse ($encaisse as $mode => $montant)
+                <div class="d-flex justify-content-between border-bottom py-2"><span>{{ __($modes[$mode] ?? $mode) }}</span><strong>{{ $fcfa($montant) }}</strong></div>
+            @empty
+                <p class="text-muted mb-0">{{ __('Aucune donnée sur cette période.') }}</p>
+            @endforelse
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="carte p-4 h-100">
+            <h2 class="h6 text-uppercase text-muted mb-3">{{ __('Stock à réapprovisionner') }}</h2>
+            @forelse ($aReapprovisionner as $p)
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span>{{ $p->nom }}<br><small class="text-muted">{{ $p->fournisseur->nom ?? '—' }}</small></span>
+                    <span class="badge text-bg-danger align-self-center">{{ $p->stock }} / {{ $p->seuil_alerte }}</span>
+                </div>
+            @empty
+                <p class="text-success mb-0"><i class="bi bi-check-circle me-1"></i>{{ __('Aucune alerte : tous les stocks sont suffisants.') }}</p>
+            @endforelse
+        </div>
+    </div>
+</div>
+
+<p class="text-muted small text-center mt-4 mb-0">{{ __('Édité le :date', ['date' => now()->format('d/m/Y H:i')]) }}</p>
+@endsection
