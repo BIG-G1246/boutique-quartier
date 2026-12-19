@@ -1,0 +1,40 @@
+<?php
+
+return [
+    'required' => 'Le champ :attribute est obligatoire.',
+    'string'   => 'Le champ :attribute doit être un texte.',
+    'integer'  => 'Le champ :attribute doit être un nombre entier.',
+    'numeric'  => 'Le champ :attribute doit être un nombre.',
+    'email'    => 'Le champ :attribute doit être une adresse e-mail valide.',
+    'exists'   => 'La valeur choisie pour :attribute est invalide.',
+    'in'       => 'La valeur choisie pour :attribute est invalide.',
+    'array'    => 'Le champ :attribute est invalide.',
+    'image'    => 'Le fichier :attribute doit être une image.',
+    'mimes'    => 'Le fichier :attribute doit être de type : :values.',
+    'regex'    => 'Le format du champ :attribute est invalide.',
+    'uploaded' => "Le fichier :attribute n'a pas pu être envoyé.",
+    'min' => [
+        'numeric' => 'Le champ :attribute doit être au moins :min.',
+        'string'  => 'Le champ :attribute doit contenir au moins :min caractères.',
+        'array'   => 'Ajoutez au moins :min produit à la vente.',
+    ],
+    'max' => [
+        'numeric' => 'Le champ :attribute ne doit pas dépasser :max.',
+        'string'  => 'Le champ :attribute ne doit pas dépasser :max caractères.',
+        'file'    => 'Le fichier :attribute ne doit pas dépasser :max Ko.',
+    ],
+    'attributes' => [
+        'nom' => 'nom', 'categorie' => 'catégorie', 'prix_vente' => 'prix de vente',
+        'stock' => 'stock', 'seuil_alerte' => "seuil d'alerte", 'photo' => 'photo',
+        'email' => 'adresse e-mail', 'password' => 'mot de passe', 'telephone' => 'téléphone',
+        'client_id' => 'client', 'type_paiement' => 'type de paiement',
+        'lignes' => 'produits', 'lignes.*.produit_id' => 'produit', 'lignes.*.quantite' => 'quantité',
+        'montant' => 'montant', 'mode_paiement' => 'mode de paiement',
+        'after'         => 'Le champ :attribute doit être postérieur à :date.',
+        'date_format'   => 'Le champ :attribute doit être au format :format.',
+        'required_with' => 'Le champ :attribute est obligatoire quand :values est renseigné.',
+        'contact' => 'contact', 'adresse' => 'adresse', 'heure_ouverture' => "heure d'ouverture",
+        'heure_fermeture' => 'heure de fermeture', 'jours' => "jours d'ouverture", 'jours.*' => 'jour',
+        'notes' => 'notes', 'fournisseur_id' => 'fournisseur',
+    ],
+];

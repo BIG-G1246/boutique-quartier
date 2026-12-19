@@ -1,0 +1,40 @@
+<?php
+
+return [
+    'required' => 'Esengeli kotya :attribute.',
+    'string'   => ':attribute esengeli kozala maloba.',
+    'integer'  => ':attribute esengeli kozala motango mobimba.',
+    'numeric'  => ':attribute esengeli kozala motango.',
+    'email'    => ':attribute ezali malamu te.',
+    'exists'   => ':attribute oponi ezali malamu te.',
+    'in'       => ':attribute oponi ezali malamu te.',
+    'array'    => ':attribute ezali malamu te.',
+    'image'    => ':attribute esengeli kozala foto.',
+    'mimes'    => ':attribute esengeli kozala ya lolenge : :values.',
+    'regex'    => ':attribute ezali malamu te.',
+    'uploaded' => 'Ekoki kotinda :attribute te.',
+    'min' => [
+        'numeric' => ':attribute esengeli kozala ata :min.',
+        'string'  => ':attribute esengeli kozala na bilembo :min ata moke.',
+        'array'   => 'Bakisa ata eloko moko na botɛki.',
+    ],
+    'max' => [
+        'numeric' => ':attribute esengeli kozala koleka :max te.',
+        'string'  => ':attribute esengeli kozala na bilembo koleka :max te.',
+        'file'    => ':attribute esengeli kozala koleka :max Ko te.',
+    ],
+    'attributes' => [
+        'nom' => 'kombo', 'categorie' => 'lolenge', 'prix_vente' => 'ntalo ya kotɛka',
+        'stock' => 'motango ya biloko', 'seuil_alerte' => 'motango ya likebisi', 'photo' => 'foto',
+        'email' => 'adresse ya e-mail', 'password' => 'liloba ya kokɔta', 'telephone' => 'telefɔni',
+        'client_id' => 'mosombi', 'type_paiement' => 'lolenge ya botɛki',
+        'lignes' => 'biloko', 'lignes.*.produit_id' => 'eloko', 'lignes.*.quantite' => 'motango',
+        'montant' => 'motango ya mbongo', 'mode_paiement' => 'ndenge ya kofuta',
+        'after'         => ':attribute esengeli kozala nsima ya :date.',
+        'date_format'   => ':attribute ezali malamu te.',
+        'required_with' => 'Esengeli kotya :attribute ntango :values etyami.',
+        'contact' => 'moto ya kosolola', 'adresse' => 'esika', 'heure_ouverture' => 'ngonga ya kofungola',
+        'heure_fermeture' => 'ngonga ya kozibela', 'jours' => 'mikolo ya kofungola', 'jours.*' => 'mokolo',
+        'notes' => 'makambo mosusu', 'fournisseur_id' => 'mopesi',
+    ],
+];
