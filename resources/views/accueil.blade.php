@@ -12,6 +12,15 @@
 
 {{-- Haut de page : le ticket sort de l'imprimante --}}
 <section class="vitrine">
+    {{-- x, y : place ; t : taille ; dx, dy : mouvement ; depart : le moment où le cercle apparaît --}}
+    <div class="cercles" aria-hidden="true">
+        <span style="--x: 88%; --y: -12%; --t: clamp(170px, 24vw, 340px); --dx: -70px; --dy: 60px; --depart: .5s; --duree: 11s; --fond: var(--nuit-600); --o: .38"></span>
+        <span style="--x: -7%; --y: 66%; --t: clamp(150px, 20vw, 290px); --dx: 80px; --dy: -50px; --depart: 1s; --duree: 13s; --c: var(--nuit-300); --trait: 2px; --o: .5"></span>
+        <span class="onde" style="--x: 53%; --y: 9%; --t: 26px; --dx: 60px; --dy: 40px; --depart: 2s; --duree: 8s; --c: var(--mangue-vive); --fond: var(--mangue-vive)"></span>
+        <span style="--x: 47%; --y: 80%; --t: clamp(70px, 8vw, 116px); --dx: 60px; --dy: -46px; --depart: 2.5s; --duree: 9s; --c: var(--mangue-vive); --trait: 3px; --o: .75"></span>
+        <span class="onde" style="--x: 93%; --y: 72%; --t: 18px; --dx: -50px; --dy: -60px; --depart: 3s; --duree: 7s; --c: var(--nuit-100); --fond: var(--nuit-100)"></span>
+        <span style="--x: 24%; --y: 5%; --t: 44px; --dx: -70px; --dy: 24px; --depart: 4s; --duree: 10s; --fond: var(--nuit-600); --o: .7"></span>
+    </div>
     <div class="container py-5">
         <div class="row align-items-center g-5 py-lg-4">
             <div class="col-lg-7">

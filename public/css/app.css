@@ -74,7 +74,7 @@ form.carte.p-4 { padding: clamp(1rem, .5rem + 2vw, 2rem) !important; }
 .marque { display: flex; align-items: center; gap: .75rem; margin: 0 .15rem 1.6rem; color: var(--blanc); font-weight: 700; font-size: 1.05rem; text-decoration: none; line-height: 1.15; }
 .marque:hover { color: var(--blanc); }
 .logo-marque { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--blanc); border-radius: 28%; }
-.logo-marque img { width: 82%; height: auto; }
+.logo-marque img { width: 90%; height: auto; }
 .menu-vendre { display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 48px; margin-bottom: 1.2rem; white-space: nowrap; }
 .menu-lien { position: relative; display: flex; align-items: center; gap: .85rem; min-height: 46px; padding: 0 .95rem; border-radius: var(--rayon-s); color: var(--nuit-300); text-decoration: none; font-weight: 500; white-space: nowrap; transition: background-color .18s, color .18s; }
 .menu-lien i { font-size: 1.2rem; flex-shrink: 0; }
@@ -202,10 +202,22 @@ form.carte.p-4 { padding: clamp(1rem, .5rem + 2vw, 2rem) !important; }
 .nav-public { background: var(--nuit-900); }
 .nav-public .nav-link { color: var(--nuit-300); }
 .nav-public .nav-link:hover { color: var(--blanc); }
-.vitrine { overflow: hidden; background: var(--nuit-900); color: var(--nuit-300); }
+.vitrine { position: relative; overflow: hidden; background: var(--nuit-900); color: var(--nuit-300); }
 .vitrine h1 { font-size: clamp(2.4rem, 1.3rem + 4.4vw, 4.4rem); font-weight: 750; line-height: 1.03; letter-spacing: -.04em; color: var(--blanc); text-wrap: balance; }
 .vitrine .lead { max-width: 34rem; }
 .btn-clair { --bs-btn-color: var(--blanc); --bs-btn-border-color: var(--nuit-600); --bs-btn-hover-color: var(--blanc); --bs-btn-hover-bg: var(--nuit-800); --bs-btn-hover-border-color: var(--nuit-300); --bs-btn-active-color: var(--blanc); --bs-btn-active-bg: var(--nuit-800); --bs-btn-active-border-color: var(--nuit-300); }
+
+/* Les cercles animés : au-dessus de tout (z-index 1000), mais transparents et sans bloquer les clics.
+   Ils démarrent l'un après l'autre, avec --depart : 0,5 s, 1 s, 2 s… */
+.cercles { position: absolute; inset: 0; z-index: 1000; overflow: hidden; pointer-events: none; }
+.cercles span { position: absolute; left: var(--x); top: var(--y); width: var(--t); height: var(--t); animation: eclot .9s var(--depart) cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.cercles span::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: var(--trait, 0) solid var(--c); background: var(--fond, transparent); opacity: var(--o, 1); animation: flotte var(--duree) var(--depart) ease-in-out infinite; }
+.cercles .onde::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--c); opacity: 0; animation: onde 4s var(--depart) ease-out infinite; }
+
+@media (max-width: 991.98px) { /* sur téléphone, les petits cercles pleins quittent le titre */
+    .cercles span:nth-child(3) { --x: 82% !important; --y: 47% !important; --dx: -24px !important; }
+    .cercles span:nth-child(6) { --x: 70% !important; --y: 54% !important; --dx: 30px !important; }
+}
 
 /* Le ticket qui sort de l'imprimante */
 .imprimante { position: relative; width: min(330px, 86%); margin: 0 auto; }
@@ -240,6 +252,13 @@ form.carte.p-4 { padding: clamp(1rem, .5rem + 2vw, 2rem) !important; }
 ::view-transition-old(root) { animation-duration: .12s; }
 ::view-transition-new(root) { animation-duration: .22s; }
 @keyframes imprime { from { transform: translateY(-100%); } }
+@keyframes eclot { from { opacity: 0; transform: scale(0); } }
+@keyframes flotte {
+    25% { transform: translate(var(--dx), calc(var(--dy) * -.6)) scale(1.08); }
+    50% { transform: translate(calc(var(--dx) * .4), var(--dy)) scale(.94); }
+    75% { transform: translate(calc(var(--dx) * -.8), calc(var(--dy) * .3)) scale(1.04); }
+}
+@keyframes onde { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(2.4); } }
 @keyframes defile { to { transform: translateX(-50%); } }
 @keyframes pousse { from { transform: scaleY(0); } }
 @keyframes saute { from { transform: scale(.4); } }

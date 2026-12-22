@@ -1,7 +1,7 @@
 /* Service worker : un petit programme que le navigateur garde sur l'appareil.
    - fichiers (styles, scripts, images) : pris sur l'appareil, puis sur le réseau
    - pages : toujours le réseau d'abord ; la copie gardée sert seulement si le serveur ne répond pas */
-const FICHIERS = 'boutique-fichiers-1';
+const FICHIERS = 'boutique-fichiers-2';
 const PAGES = 'boutique-pages';
 
 self.addEventListener('install', e => {

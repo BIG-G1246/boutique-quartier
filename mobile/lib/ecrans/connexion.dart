@@ -57,7 +57,11 @@ class _ConnexionState extends State<Connexion> {
               children: [
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: Image.asset('assets/images/marque.png', height: 72),
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24)),
+                    child: Image.asset('assets/images/logo.png', height: 88),
+                  ),
                 ),
                 const SizedBox(height: 20),
                 const Text(

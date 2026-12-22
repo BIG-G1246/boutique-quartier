@@ -148,7 +148,7 @@ enlève le `;` devant `extension=pdo_sqlite` et recommence.
 
 **Palette et variables CSS.** Chaque couleur a un nom et un rôle, par exemple `--mangue` pour vendre.
 Toutes les pages utilisent ces noms : on change une ligne dans `palette.css` et toute l'application suit.
-Le bleu nuit et le jaune mangue viennent du logo.
+Le bleu nuit vient du logo, et le jaune mangue attire l'œil sur le bouton pour vendre.
 
 **PWA (application web installable).** Un site qui s'installe comme une application grâce à deux fichiers :
 `manifest.json` (nom, icône) et `sw.js`, le *service worker*, qui garde des pages sur l'appareil.
