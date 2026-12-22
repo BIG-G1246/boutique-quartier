@@ -1,44 +1,48 @@
-@php($actif = fn (string ...$motifs) => request()->routeIs(...$motifs) ? 'active' : '')
+@php
+    $actif = fn (string ...$motifs) => request()->routeIs(...$motifs) ? 'active' : '';
+    $liens = array_filter([
+        ['dashboard', 'dashboard', 'bi-grid-1x2', 'Tableau de bord', true],
+        ['produits.index', 'produits.*', 'bi-box-seam', 'Produits', false],
+        ['stock.index', 'stock.*', 'bi-arrow-left-right', 'Mouvements de stock', true],
+        ['ventes.index', 'ventes.*', 'bi-receipt', 'Ventes', false],
+        ['clients.index', 'clients.*', 'bi-people', 'Clients', false],
+        ['fournisseurs.index', 'fournisseurs.*', 'bi-truck', 'Fournisseurs', true],
+        ['rapports.index', 'rapports.*', 'bi-graph-up', 'Rapports', true],
+    ], fn ($l) => ! $l[4] || auth()->user()->can('gerer'));
+@endphp
 
 <div class="menu-contenu">
-    <a href="{{ route('accueil') }}" class="marque">
-        @include('partials.logo', ['taille' => 42])
-        <span>{{ config('app.name') }}</span>
+    <a href="{{ route('accueil') }}" class="marque" title="{{ config('app.name') }}">
+        @include('partials.logo', ['taille' => 46])
+        <span class="texte">{{ config('app.name') }}</span>
     </a>
 
-    <a class="btn btn-primary w-100 mb-3" href="{{ route('ventes.create') }}">
-        <i class="bi bi-cart-plus me-2"></i>{{ __('Nouvelle vente') }}
+    <a class="btn btn-vendre menu-vendre" href="{{ route('ventes.create') }}" title="{{ __('Nouvelle vente') }}">
+        <i class="bi bi-cart-plus"></i><span class="texte">{{ __('Nouvelle vente') }}</span>
     </a>
 
     <nav class="d-flex flex-column gap-1">
-        @can('gerer')
-            <a class="menu-lien {{ $actif('dashboard') }}" href="{{ route('dashboard') }}"><i class="bi bi-speedometer2"></i>{{ __('Tableau de bord') }}</a>
-        @endcan
-        <a class="menu-lien {{ $actif('produits.*') }}" href="{{ route('produits.index') }}"><i class="bi bi-box-seam"></i>{{ __('Produits') }}</a>
-        @can('gerer')
-            <a class="menu-lien {{ $actif('stock.*') }}" href="{{ route('stock.index') }}"><i class="bi bi-arrow-left-right"></i>{{ __('Mouvements de stock') }}</a>
-        @endcan
-        <a class="menu-lien {{ $actif('ventes.*') }}" href="{{ route('ventes.index') }}"><i class="bi bi-cart-check"></i>{{ __('Ventes') }}</a>
-        <a class="menu-lien {{ $actif('clients.*') }}" href="{{ route('clients.index') }}"><i class="bi bi-people"></i>{{ __('Clients') }}</a>
-        @can('gerer')
-            <a class="menu-lien {{ $actif('fournisseurs.*') }}" href="{{ route('fournisseurs.index') }}"><i class="bi bi-truck"></i>{{ __('Fournisseurs') }}</a>
-            <a class="menu-lien {{ $actif('rapports.*') }}" href="{{ route('rapports.index') }}"><i class="bi bi-graph-up-arrow"></i>{{ __('Rapports') }}</a>
-        @endcan
+        @foreach ($liens as [$route, $motif, $icone, $libelle])
+            <a class="menu-lien {{ $actif($motif) }}" href="{{ route($route) }}" title="{{ __($libelle) }}">
+                <i class="bi {{ $icone }}"></i><span class="texte">{{ __($libelle) }}</span>
+            </a>
+        @endforeach
+        <button type="button" class="menu-lien border-0 bg-transparent d-none installer">
+            <i class="bi bi-download"></i><span class="texte">{{ __("Installer l'application") }}</span>
+        </button>
     </nav>
 
-    <div class="mt-auto pt-3">
-        <div class="mb-3">@include('partials.langue')</div>
+    <div class="mt-auto pt-4">
+        <div class="langues-bloc mb-3">@include('partials.langue')</div>
         <div class="utilisateur">
-            <div class="d-flex align-items-center gap-2 mb-2">
-                <i class="bi bi-person-circle fs-4"></i>
-                <div class="lh-sm">
-                    <div class="fw-semibold text-white">{{ auth()->user()->name }}</div>
-                    <small>{{ auth()->user()->role === 'gerant' ? __('Gérant') : __('Vendeur') }}</small>
-                </div>
+            <span class="avatar">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
+            <div class="texte lh-sm flex-grow-1">
+                <div class="fw-semibold text-white">{{ auth()->user()->name }}</div>
+                <small>{{ auth()->user()->role === 'gerant' ? __('Gérant') : __('Vendeur') }}</small>
             </div>
-            <form method="POST" action="{{ route('logout') }}">
+            <form method="POST" action="{{ route('logout') }}" class="deconnexion">
                 @csrf
-                <button class="btn btn-outline-light btn-sm w-100"><i class="bi bi-box-arrow-right me-1"></i>{{ __('Déconnexion') }}</button>
+                <button class="bouton-discret" title="{{ __('Déconnexion') }}" aria-label="{{ __('Déconnexion') }}"><i class="bi bi-box-arrow-right"></i></button>
             </form>
         </div>
     </div>

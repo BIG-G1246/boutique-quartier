@@ -4,7 +4,7 @@
 
 @section('contenu')
 @php($joursCoches = old('jours', $fournisseur->jours ?? []))
-<h1 class="h3 mb-3">{{ $fournisseur->exists ? __('Modifier le fournisseur') : __('Nouveau fournisseur') }}</h1>
+<h1 class="h3 mb-4">{{ $fournisseur->exists ? __('Modifier le fournisseur') : __('Nouveau fournisseur') }}</h1>
 
 <form method="POST" class="carte p-4 row g-3" style="max-width: 720px;"
       action="{{ $fournisseur->exists ? route('fournisseurs.update', $fournisseur) : route('fournisseurs.store') }}">

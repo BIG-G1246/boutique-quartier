@@ -1,0 +1,17 @@
+/* Ticket de caisse : papier de 80 mm, noir sur blanc */
+@page { size: 80mm auto; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; color: #000; font: 13px/1.45 "Onest", "Segoe UI", Arial, sans-serif; background: #fff; }
+.ticket { width: 80mm; max-width: 100%; margin: 0 auto; padding: 5mm 5mm 8mm; }
+.ticket header, .ticket footer { text-align: center; }
+.ticket h1 { margin: 0 0 1mm; font-size: 18px; line-height: 1.2; }
+.ticket p { margin: 0; }
+.ticket .infos, .ticket table { width: 100%; margin: 3mm 0; padding: 3mm 0; border-top: 1px dashed #000; }
+.ticket .rang { display: flex; justify-content: space-between; gap: 3mm; }
+.ticket table { border-collapse: collapse; margin-bottom: 0; }
+.ticket td { padding: 1.2mm 0; vertical-align: top; }
+.ticket td:last-child { text-align: right; white-space: nowrap; padding-left: 3mm; }
+.ticket td small { display: block; }
+.ticket .total { display: flex; justify-content: space-between; padding: 2.5mm 0; border-block: 1px dashed #000; font-size: 18px; font-weight: 700; }
+.ticket .credit { margin: 3mm 0 0; padding: 1.5mm; border: 1px solid #000; text-align: center; font-weight: 700; }
+.ticket footer { margin-top: 4mm; }

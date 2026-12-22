@@ -16,7 +16,9 @@ Auteur : BAZIMBAKANA NDOUNDOU Gervely Dieuveil · Projet de soutenance · IBanT,
 - Clients : fiche, achats du mois, dette, paiements partiels (espèces, MTN MoMo, Airtel Money)
 - Fournisseurs : contacts, horaires d'ouverture, produits fournis, produits à réapprovisionner
 - Tableau de bord et rapports imprimables par période
-- Interface Bootstrap, utilisable sur téléphone et sans connexion Internet, menu à gauche
+- Ticket de vente à imprimer, avec l'adresse et le téléphone de la boutique (`BOUTIQUE_ADRESSE`, `BOUTIQUE_TELEPHONE` dans `.env`)
+- Vente hors ligne : gardée sur l'appareil, envoyée au retour du réseau
+- Palette de couleurs propre à la boutique (`public/css/palette.css`), menu repliable, version téléphone installable
 
 ## Installation
 

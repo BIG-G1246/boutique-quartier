@@ -3,7 +3,7 @@
 @section('titre', $produit->exists ? __('Modifier un produit') : __('Ajouter un produit'))
 
 @section('contenu')
-<h1 class="h3 mb-3">{{ $produit->exists ? __('Modifier un produit') : __('Ajouter un produit') }}</h1>
+<h1 class="h3 mb-4">{{ $produit->exists ? __('Modifier un produit') : __('Ajouter un produit') }}</h1>
 
 <form method="POST"
       action="{{ $produit->exists ? route('produits.update', $produit) : route('produits.store') }}"

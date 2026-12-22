@@ -11,7 +11,7 @@
                 <h1 class="h3 fw-bold">{{ config('app.name') }}</h1>
                 <p class="text-muted">{{ __('Connectez-vous pour gérer votre boutique') }}</p>
             </div>
-            <div class="carte p-4">
+            <div class="carte p-4 p-sm-5">
                 <form method="POST" action="{{ url('/connexion') }}">
                     @csrf
                     <div class="mb-3">
@@ -30,11 +30,11 @@
                             <input type="password" id="password" name="password" class="form-control" required>
                         </div>
                     </div>
-                    <button class="btn btn-primary w-100 py-2"><i class="bi bi-box-arrow-in-right me-1"></i>{{ __('Se connecter') }}</button>
+                    <button class="btn btn-primary btn-lg w-100"><i class="bi bi-box-arrow-in-right me-1"></i>{{ __('Se connecter') }}</button>
                 </form>
             </div>
             <p class="text-center mt-3 mb-0">
-                <a class="text-decoration-none small" href="{{ route('accueil') }}"><i class="bi bi-arrow-left"></i> {{ __("Retour à l'accueil") }}</a>
+                <a class="text-decoration-none small" href="{{ route('accueil') }}">{{ __("Retour à l'accueil") }}</a>
             </p>
         </div>
     </div>

@@ -1,0 +1,63 @@
+/* ==========================================================================
+   Palette « Boutique de quartier »
+   Deux couleurs viennent du logo : le bleu nuit et le jaune mangue.
+   Pour changer l'apparence de toute l'application, on modifie seulement ce fichier.
+
+   Règles d'emploi
+   - nuit    : structure, titres, boutons principaux
+   - mangue  : vendre, et l'élément à regarder en premier. Rien d'autre.
+   - feuille : uniquement « c'est bon » (en stock, payé, gain)
+   - piment  : uniquement « attention » (stock bas, dette, perte)
+   - brume   : fonds, traits et textes secondaires
+   ========================================================================== */
+:root {
+    --nuit-900: #0a1440;
+    --nuit-800: #121f58;
+    --nuit-600: #22379a;   /* boutons, liens */
+    --nuit-300: #a9b5e3;
+    --nuit-100: #e2e7f8;
+    --nuit-50:  #f0f3fc;
+
+    --mangue:       #f8a900;
+    --mangue-vive:  #ffbd2e;
+    --mangue-texte: #855000;
+    --mangue-50:    #fff3d6;
+
+    --feuille:    #1a7453;
+    --feuille-50: #e2f3eb;
+
+    --piment:    #b8352b;
+    --piment-50: #fbe9e6;
+
+    --encre:     #151c38;   /* texte */
+    --brume-600: #59617f;   /* texte secondaire */
+    --brume-300: #c9cede;
+    --brume-200: #e4e7f0;   /* traits */
+    --brume-50:  #f6f7fb;   /* fond de page */
+    --blanc:     #ffffff;
+
+    --rayon-s: 10px;
+    --rayon-m: 14px;
+    --rayon-l: 22px;
+    --releve: 0 1px 2px rgba(10, 20, 64, .05), 0 10px 30px -18px rgba(10, 20, 64, .22);
+    --doux: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* La palette remplace les couleurs d'origine de Bootstrap */
+:root, [data-bs-theme=light] {
+    --bs-primary: var(--nuit-600);          --bs-primary-rgb: 34, 55, 154;
+    --bs-success: var(--feuille);           --bs-success-rgb: 26, 116, 83;
+    --bs-danger: var(--piment);             --bs-danger-rgb: 184, 53, 43;
+    --bs-warning: var(--mangue);            --bs-warning-rgb: 248, 169, 0;
+    --bs-secondary: var(--brume-600);       --bs-secondary-rgb: 89, 97, 127;
+    --bs-light-rgb: 240, 243, 252;
+    --bs-primary-bg-subtle: var(--nuit-100);
+    --bs-warning-text-emphasis: var(--mangue-texte);
+    --bs-body-color: var(--encre);          --bs-body-color-rgb: 21, 28, 56;
+    --bs-body-bg: var(--brume-50);
+    --bs-secondary-color: var(--brume-600);
+    --bs-border-color: var(--brume-200);
+    --bs-link-color: var(--nuit-600);       --bs-link-color-rgb: 34, 55, 154;
+    --bs-link-hover-color: var(--nuit-900); --bs-link-hover-color-rgb: 10, 20, 64;
+    --bs-font-sans-serif: "Onest", system-ui, "Segoe UI", Roboto, sans-serif;
+}

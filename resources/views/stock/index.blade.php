@@ -3,7 +3,7 @@
 @section('titre', __('Mouvements de stock'))
 
 @section('contenu')
-<h1 class="h3 mb-3">{{ __('Mouvements de stock') }}</h1>
+<h1 class="h3 mb-4">{{ __('Mouvements de stock') }}</h1>
 
 <div class="d-flex flex-wrap gap-2 mb-3">
     <a class="btn btn-sm {{ $type ? 'btn-outline-primary' : 'btn-primary' }}" href="{{ route('stock.index') }}">{{ __('Tous les types') }}</a>

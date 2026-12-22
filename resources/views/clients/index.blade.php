@@ -3,7 +3,7 @@
 @section('titre', __('Clients'))
 
 @section('contenu')
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
         <h1 class="h3 mb-0">{{ __('Clients') }}</h1>
         <div class="text-muted">{{ __(':count client(s)', ['count' => $clients->count()]) }} · {{ __('Dettes à recouvrer') }} :
@@ -13,7 +13,7 @@
     <a class="btn btn-primary" href="{{ route('clients.create') }}"><i class="bi bi-person-plus me-1"></i>{{ __('Nouveau client') }}</a>
 </div>
 
-<form method="GET" class="row g-2 mb-3">
+<form method="GET" class="row g-2 mb-4">
     <div class="col-sm-6 col-md-5">
         <div class="input-group">
             <span class="input-group-text"><i class="bi bi-search"></i></span>

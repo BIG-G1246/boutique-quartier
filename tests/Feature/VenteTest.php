@@ -70,4 +70,48 @@ class VenteTest extends TestCase
 
         $this->assertSame(2000, $client->refresh()->dette());
     }
+
+    public function test_une_vente_envoyee_deux_fois_n_est_comptee_qu_une_fois(): void
+    {
+        $produit = $this->produit();
+        $this->actingAs($this->vendeur());
+        $vente = [
+            'reference'     => '0b9f3c52-7f7e-4b6a-9d53-1f0c7a5f2e11',
+            'faite_le'      => now()->subHours(3)->toIso8601ZuluString(),   // faite hors ligne il y a 3 heures
+            'type_paiement' => 'comptant',
+            'lignes'        => [['produit_id' => $produit->id, 'quantite' => 2]],
+        ];
+
+        $id = $this->postJson('/ventes', $vente)->assertOk()->json('id');
+        $this->postJson('/ventes', $vente)->assertOk()->assertJson(['id' => $id]);
+
+        $this->assertSame(1, Vente::count());
+        $this->assertSame(8, $produit->refresh()->stock);
+        $this->assertSame(now()->subHours(3)->format('d/m/Y H:i'), Vente::first()->date_vente->format('d/m/Y H:i'));
+    }
+
+    public function test_une_vente_hors_ligne_refusee_explique_pourquoi(): void
+    {
+        $produit = $this->produit(['stock' => 1]);
+        $this->actingAs($this->vendeur());
+
+        $this->postJson('/ventes', ['type_paiement' => 'comptant', 'lignes' => [['produit_id' => $produit->id, 'quantite' => 2]]])
+            ->assertUnprocessable()->assertJsonValidationErrors('lignes');
+    }
+
+    public function test_le_ticket_montre_la_vente(): void
+    {
+        $produit = $this->produit();
+        $client  = Client::create(['nom' => 'Mama Odette']);
+        $this->actingAs($this->vendeur());
+        $this->vendre($produit, 3, $client)->assertSessionHas('ticket');
+
+        $this->get('/ventes/' . Vente::first()->id . '/ticket')->assertOk()
+            ->assertSeeInOrder(['Mama Odette', 'Riz 1 kg', '3 × 1 000', '3 000 FCFA', 'crédit']);
+    }
+
+    public function test_le_jeton_demande_une_connexion(): void
+    {
+        $this->getJson('/jeton')->assertUnauthorized();
+    }
 }

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Vente extends Model
 {
-    protected $fillable = ['user_id', 'client_id', 'date_vente', 'total', 'type_paiement'];
+    protected $fillable = ['reference', 'user_id', 'client_id', 'date_vente', 'total', 'type_paiement'];
 
     protected $casts = ['date_vente' => 'datetime'];
 

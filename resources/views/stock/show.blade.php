@@ -3,7 +3,7 @@
 @section('titre', __('Stock de :produit', ['produit' => $produit->nom]))
 
 @section('contenu')
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
         <h1 class="h3 mb-0">{{ __('Stock de :produit', ['produit' => $produit->nom]) }}</h1>
         <div>{{ __('Stock actuel') }} : <strong class="{{ $produit->stockBas() ? 'text-danger' : 'text-success' }}">{{ $produit->stock }}</strong>
@@ -15,7 +15,7 @@
 @php($choix = old('type', 'entree'))
 <form method="POST" action="{{ route('stock.store', $produit) }}" class="carte p-4 mb-3">
     @csrf
-    <h2 class="h6 text-uppercase text-muted mb-3">{{ __('Enregistrer un mouvement') }}</h2>
+    <h2 class="h6 text-muted mb-3">{{ __('Enregistrer un mouvement') }}</h2>
 
     <div class="d-flex flex-wrap gap-2 mb-2">
         @foreach (['entree' => 'success', 'perte' => 'danger', 'inventaire' => 'warning'] as $cle => $couleur)
@@ -58,7 +58,7 @@
 </form>
 
 <div class="carte p-3">
-    <h2 class="h6 text-uppercase text-muted px-2 pt-2">{{ __('Historique du stock') }}</h2>
+    <h2 class="h6 text-muted px-2 pt-2">{{ __('Historique du stock') }}</h2>
     @include('stock.tableau', ['avecProduit' => false])
 </div>
 

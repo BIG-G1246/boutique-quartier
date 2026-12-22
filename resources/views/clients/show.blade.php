@@ -26,23 +26,23 @@
     </div>
 </div>
 
-<div class="row g-3 mb-3">
+<div class="row g-4 mb-4">
     <div class="col-md-4">
         <div class="carte p-4 h-100">
-            <div class="text-muted text-uppercase small">{{ __('Dette actuelle') }}</div>
+            <div class="text-muted small">{{ __('Dette actuelle') }}</div>
             <div class="fs-3 fw-bold {{ $dette > 0 ? 'text-danger' : 'text-success' }}">{{ $fcfa($dette) }}</div>
         </div>
     </div>
     <div class="col-md-4">
         <div class="carte p-4 h-100">
-            <div class="text-muted text-uppercase small">{{ __('Total des achats du mois') }}</div>
+            <div class="text-muted small">{{ __('Total des achats du mois') }}</div>
             <div class="fs-3 fw-bold">{{ $fcfa($totalMois) }}</div>
             <div class="text-muted small">{{ __(':count achat(s) ce mois', ['count' => $achatsMois->count()]) }}</div>
         </div>
     </div>
     <div class="col-md-4">
         <div class="carte p-4 h-100">
-            <h2 class="h6 text-uppercase text-muted mb-3">{{ __('Encaisser un paiement') }}</h2>
+            <h2 class="h6 text-muted mb-3">{{ __('Encaisser un paiement') }}</h2>
             @if ($dette > 0)
                 <form method="POST" action="{{ route('paiements.store', $client) }}" class="row g-2">
                     @csrf
@@ -67,10 +67,10 @@
     </div>
 </div>
 
-<div class="row g-3 mb-3">
+<div class="row g-4 mb-4">
     <div class="col-lg-7">
         <div class="carte p-3 h-100">
-            <h2 class="h6 text-uppercase text-muted px-2 pt-2">{{ __('Achats de ce mois') }}</h2>
+            <h2 class="h6 text-muted px-2 pt-2">{{ __('Achats de ce mois') }}</h2>
             <div class="table-responsive">
                 <table class="table align-middle mb-0">
                     <thead><tr><th>{{ __('Date') }}</th><th>{{ __('Type') }}</th><th class="text-end">{{ __('Total') }}</th><th></th></tr></thead>
@@ -92,7 +92,7 @@
     </div>
     <div class="col-lg-5">
         <div class="carte p-3 h-100">
-            <h2 class="h6 text-uppercase text-muted px-2 pt-2">{{ __('Paiements reçus') }}</h2>
+            <h2 class="h6 text-muted px-2 pt-2">{{ __('Paiements reçus') }}</h2>
             <div class="table-responsive">
                 <table class="table align-middle mb-0">
                     <thead><tr><th>{{ __('Date') }}</th><th>{{ __('Mode') }}</th><th class="text-end">{{ __('Montant') }}</th></tr></thead>
@@ -114,7 +114,7 @@
 </div>
 
 <div class="carte p-3">
-    <h2 class="h6 text-uppercase text-muted px-2 pt-2">{{ __('Tous les achats') }}</h2>
+    <h2 class="h6 text-muted px-2 pt-2">{{ __('Tous les achats') }}</h2>
     <div class="table-responsive">
         <table class="table align-middle mb-0">
             <thead><tr><th>{{ __('Date') }}</th><th>{{ __('Type') }}</th><th class="text-end">{{ __('Total') }}</th><th></th></tr></thead>

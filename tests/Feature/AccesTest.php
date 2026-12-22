@@ -56,7 +56,7 @@ class AccesTest extends TestCase
         foreach (['fr', 'ln'] as $langue) {
             $this->withSession(['locale' => $langue]);
             foreach (['/', '/tableau-de-bord', '/produits', '/produits?q=riz&categorie=alimentaire', '/produits/creer', "/produits/{$p}/modifier",
-                "/produits/{$p}/stock", '/produits/archives', '/stock', '/stock?type=vente', '/ventes', '/ventes/creer', "/ventes/{$v}",
+                "/produits/{$p}/stock", '/produits/archives', '/stock', '/stock?type=vente', '/ventes', '/ventes/creer', "/ventes/{$v}", "/ventes/{$v}/ticket", '/ventes/en-attente',
                 '/clients', "/clients/{$c}", '/clients/creer', '/fournisseurs', "/fournisseurs/{$f}", "/fournisseurs/{$f}/edit", '/rapports'] as $page) {
                 $this->assertSame(200, $this->get($page)->status(), "{$langue} {$page}");
             }

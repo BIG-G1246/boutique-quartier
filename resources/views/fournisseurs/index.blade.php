@@ -3,7 +3,7 @@
 @section('titre', __('Fournisseurs'))
 
 @section('contenu')
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
         <h1 class="h3 mb-0">{{ __('Fournisseurs') }}</h1>
         <div class="text-muted">{{ __(':count fournisseur(s)', ['count' => $fournisseurs->count()]) }}</div>

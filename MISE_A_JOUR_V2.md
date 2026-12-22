@@ -27,7 +27,14 @@ php artisan migrate
 
 `migrate` ajoute les nouvelles colonnes et la nouvelle table. **N'utilise jamais `migrate:fresh`** : cette commande efface tout.
 
-Puis lance l'application : `php artisan serve`
+Puis lance l'application : `php artisan serve`. Si l'ancien design reste affiché, appuie sur **Ctrl + F5**.
+
+Ajoute ces deux lignes à la fin de ton fichier `.env`, avec tes informations. Elles s'impriment sur les tickets :
+
+```
+BOUTIQUE_ADRESSE="Avenue de la Paix, Brazzaville"
+BOUTIQUE_TELEPHONE="06 000 00 00"
+```
 
 ## 4. Remplir les prix d'achat
 
@@ -42,7 +49,12 @@ Tant qu'un prix manque, le rapport affiche « Calcul incomplet ».
 | Pas de bénéfice | Bénéfice du mois, par période, par produit et par vente |
 | Stock modifié à la main, sans trace | Bouton **Stock** : réapprovisionnement, perte ou inventaire, avec historique |
 | Icônes absentes sans Internet | Icônes enregistrées dans le projet |
-| Aucun test | 20 tests automatiques : `php artisan test` |
+| Aucun test | 24 tests automatiques : `php artisan test` |
+| Couleurs de Bootstrap mélangées | Palette propre à la boutique, dans `public/css/palette.css` |
+| Menu fixe | Menu qui se replie et se déroule ; barre de navigation en bas sur téléphone |
+| Vente avec des listes déroulantes | On touche les photos des produits, le panier se remplit |
+| Pas de ticket | Ticket à imprimer après chaque vente (papier 80 mm ou A4) |
+| Vente impossible sans réseau | Vente gardée sur l'appareil, puis envoyée toute seule |
 
 ### Bugs corrigés
 
@@ -52,6 +64,26 @@ Tant qu'un prix manque, le rapport affiche « Calcul incomplet ».
 - Une adresse mal écrite, comme `/produits?q[]=a`, faisait planter la page.
 - `.env.example` ne correspondait pas au guide : une installation neuve ne marchait pas avec MySQL.
 - Des fichiers temporaires et des sessions de connexion étaient publiés sur GitHub.
+
+## Hors ligne : ce qui marche vraiment
+
+| Situation | Ce qui marche |
+|---|---|
+| Sur le PC avec XAMPP | **Tout**, sans Internet : l'application, la base et les images sont sur le PC. |
+| Téléphone sur le même Wi-Fi que le PC | **Tout**, sans Internet, tant que le PC est allumé. Si le Wi-Fi coupe pendant que la page de vente est ouverte, la vente est gardée puis envoyée. |
+| Application mise en ligne en **https** | L'application s'installe sur le téléphone. Sans réseau, on peut ouvrir la page de vente, vendre et imprimer un ticket provisoire. |
+
+Hors ligne, on ne peut pas ajouter un produit, encaisser une dette ni voir des chiffres à jour.
+Si le stock a été vendu ailleurs entre-temps, la vente reste dans « Ventes en attente » avec l'explication.
+
+**Ouvrir la boutique sur ton téléphone :**
+1. Le PC et le téléphone doivent être sur le même Wi-Fi.
+2. Sur le PC, tape `ipconfig` et note l'« Adresse IPv4 », par exemple `192.168.1.20`.
+3. Lance `php artisan serve --host=0.0.0.0` et accepte la demande du pare-feu Windows.
+4. Sur le téléphone, ouvre `http://192.168.1.20:8000` avec ton adresse.
+
+**Installer l'application** (seulement en https, ou sur le PC) : dans Chrome, ouvre le menu de la boutique,
+puis **Installer l'application**. Sur iPhone : bouton Partager, puis **Sur l'écran d'accueil**.
 
 ## Comprendre les nouveautés (utile devant un jury)
 
@@ -70,6 +102,17 @@ ou sont toutes annulées. Le verrou (`lockForUpdate`) fait attendre une deuxièm
 jamais dans ta vraie base. Sur GitHub, ils se lancent tout seuls à chaque modification (dossier `.github/workflows`).
 Si `php artisan test` affiche « could not find driver », ouvre `C:\xampp\php\php.ini`,
 enlève le `;` devant `extension=pdo_sqlite` et recommence.
+
+**Palette et variables CSS.** Chaque couleur a un nom et un rôle, par exemple `--mangue` pour vendre.
+Toutes les pages utilisent ces noms : on change une ligne dans `palette.css` et toute l'application suit.
+Le bleu nuit et le jaune mangue viennent du logo.
+
+**PWA (application web installable).** Un site qui s'installe comme une application grâce à deux fichiers :
+`manifest.json` (nom, icône) et `sw.js`, le *service worker*, qui garde des pages sur l'appareil.
+Les navigateurs exigent https pour cela, par sécurité.
+
+**Référence unique.** Chaque vente reçoit un numéro créé par l'appareil. Si elle est envoyée deux fois
+à cause d'une coupure, le serveur reconnaît le numéro et ne la compte qu'une fois.
 
 ## En cas de problème
 

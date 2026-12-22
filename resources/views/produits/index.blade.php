@@ -8,12 +8,12 @@
     $parametres = fn ($cat) => array_filter(['categorie' => $cat, 'q' => $recherche ?: null]);
 @endphp
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
         <h1 class="h3 mb-0">{{ __('Produits en stock') }}</h1>
         <div class="text-muted">{{ __(':count produit(s)', ['count' => $produits->count()]) }}
             @if ($nbAlertes > 0)
-                · <span class="text-danger fw-semibold"><i class="bi bi-exclamation-triangle"></i> {{ __(':count bientôt épuisé(s)', ['count' => $nbAlertes]) }}</span>
+                <span class="text-danger fw-semibold ms-2"><i class="bi bi-exclamation-triangle"></i> {{ __(':count bientôt épuisé(s)', ['count' => $nbAlertes]) }}</span>
             @endif
         </div>
     </div>
@@ -25,27 +25,14 @@
     @endcan
 </div>
 
-<h2 class="h6 text-uppercase text-muted mb-2">{{ __('Catégories') }}</h2>
-<div class="row g-3 mb-4">
-    <div class="col-6 col-md-4 col-xl-2">
-        <a class="cat-carte {{ ! $categorie ? 'active' : '' }}" href="{{ route('produits.index', $parametres(null)) }}">
-            <span class="cat-icone"><i class="bi bi-shop"></i></span>
-            <div class="fw-semibold">{{ __('Tous les produits') }}</div>
-            <div class="text-muted small">{{ __(':count produit(s)', ['count' => $comptes->sum()]) }}</div>
-        </a>
-    </div>
+<div class="filtres mb-3">
+    <a class="filtre {{ ! $categorie ? 'active' : '' }}" href="{{ route('produits.index', $parametres(null)) }}">{{ __('Tous les produits') }} <small>{{ $comptes->sum() }}</small></a>
     @foreach ($categories as $cle => $libelle)
-        <div class="col-6 col-md-4 col-xl-2">
-            <a class="cat-carte {{ $categorie === $cle ? 'active' : '' }}" href="{{ route('produits.index', $parametres($cle)) }}">
-                <span class="cat-icone"><i class="bi {{ $icones[$cle] ?? 'bi-grid' }}"></i></span>
-                <div class="fw-semibold">{{ __($libelle) }}</div>
-                <div class="text-muted small">{{ __(':count produit(s)', ['count' => $comptes[$cle] ?? 0]) }}</div>
-            </a>
-        </div>
+        <a class="filtre {{ $categorie === $cle ? 'active' : '' }}" href="{{ route('produits.index', $parametres($cle)) }}"><i class="bi {{ $icones[$cle] ?? 'bi-grid' }}"></i>{{ __($libelle) }} <small>{{ $comptes[$cle] ?? 0 }}</small></a>
     @endforeach
 </div>
 
-<form method="GET" action="{{ route('produits.index') }}" class="row g-2 mb-3">
+<form method="GET" action="{{ route('produits.index') }}" class="row g-2 mb-4">
     @if ($categorie) <input type="hidden" name="categorie" value="{{ $categorie }}"> @endif
     <div class="col-sm-8 col-md-6">
         <div class="input-group">

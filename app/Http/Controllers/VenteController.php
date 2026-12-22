@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use App\Models\Produit;
 use App\Models\Vente;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -48,6 +50,7 @@ class VenteController extends Controller
         return view('ventes.create', [
             'produits'     => Produit::where('actif', true)->orderBy('nom')->get(),
             'clients'      => Client::orderBy('nom')->get(),
+            'categories'   => Produit::CATEGORIES,
             'clientChoisi' => $request->integer('client') ?: null,
         ]);
     }
@@ -60,9 +63,43 @@ class VenteController extends Controller
             'lignes'              => ['required', 'array', 'min:1'],
             'lignes.*.produit_id' => ['required', 'integer', 'exists:produits,id'],
             'lignes.*.quantite'   => ['required', 'integer', 'min:1', 'max:100000'],
+            'reference'           => ['nullable', 'uuid'],
+            'faite_le'            => ['nullable', 'date', 'after:-30 days'],   // vente faite hors ligne, envoyée plus tard
         ]);
 
-        $vente = DB::transaction(function () use ($donnees) {
+        // Vente déjà reçue : on renvoie la même, sans la compter deux fois
+        if ($deja = $this->dejaRecue($donnees)) {
+            return $this->reponse($request, $deja);
+        }
+
+        try {
+            $vente = $this->enregistrer($donnees);
+        } catch (UniqueConstraintViolationException $e) {
+            // Les deux envois sont arrivés exactement en même temps
+            $vente = $this->dejaRecue($donnees) ?? throw $e;
+        }
+
+        return $this->reponse($request, $vente);
+    }
+
+    private function dejaRecue(array $donnees): ?Vente
+    {
+        return empty($donnees['reference']) ? null
+            : Vente::where('reference', $donnees['reference'])->where('user_id', auth()->id())->first();
+    }
+
+    private function reponse(Request $request, Vente $vente)
+    {
+        return $request->expectsJson()
+            ? response()->json(['id' => $vente->id])
+            : redirect()->route('ventes.show', $vente)->with('ticket', true);
+    }
+
+    private function enregistrer(array $donnees): Vente
+    {
+        $faiteLe = isset($donnees['faite_le']) ? Carbon::parse($donnees['faite_le'])->setTimezone(config('app.timezone')) : now();
+
+        return DB::transaction(function () use ($donnees, $faiteLe) {
             // Un même produit sur deux lignes : on additionne les quantités
             $quantites = collect($donnees['lignes'])
                 ->groupBy('produit_id')
@@ -94,9 +131,10 @@ class VenteController extends Controller
             }
 
             $vente = Vente::create([
+                'reference'     => $donnees['reference'] ?? null,
                 'user_id'       => auth()->id(),
                 'client_id'     => $donnees['client_id'] ?? null,
-                'date_vente'    => now(),
+                'date_vente'    => $faiteLe->min(now()),
                 'total'         => $total,
                 'type_paiement' => $donnees['type_paiement'],
             ]);
@@ -114,8 +152,12 @@ class VenteController extends Controller
 
             return $vente;
         });
+    }
 
-        return redirect()->route('ventes.show', $vente)->with('succes', __('Vente enregistrée.'));
+    // Ticket de caisse, page seule prête à imprimer
+    public function ticket(Vente $vente)
+    {
+        return view('ventes.ticket', ['vente' => $vente->load(['lignes.produit', 'client', 'user'])]);
     }
 
     public function show(Vente $vente)
