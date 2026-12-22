@@ -1,5 +1,5 @@
 @php($v = fn (string $f) => asset($f) . '?v=' . @filemtime(public_path($f)))
-<meta name="theme-color" content="#0a1440">
+<meta name="theme-color" content="#050f38">
 <link rel="manifest" href="{{ asset('manifest.json') }}">
 <link rel="icon" href="{{ asset('img/icone-192.png') }}">
 <link rel="apple-touch-icon" href="{{ asset('img/icone-192.png') }}">

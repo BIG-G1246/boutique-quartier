@@ -146,9 +146,9 @@ jamais dans ta vraie base. Sur GitHub, ils se lancent tout seuls à chaque modif
 Si `php artisan test` affiche « could not find driver », ouvre `C:\xampp\php\php.ini`,
 enlève le `;` devant `extension=pdo_sqlite` et recommence.
 
-**Palette et variables CSS.** Chaque couleur a un nom et un rôle, par exemple `--mangue` pour vendre.
+**Palette et variables CSS.** Chaque couleur a un nom et un rôle, par exemple `--azur` pour vendre.
 Toutes les pages utilisent ces noms : on change une ligne dans `palette.css` et toute l'application suit.
-Le bleu nuit vient du logo, et le jaune mangue attire l'œil sur le bouton pour vendre.
+Les trois bleus viennent du logo : le bleu nuit de l'enseigne, le bleu vif du store et l'azur de l'anneau.
 
 **PWA (application web installable).** Un site qui s'installe comme une application grâce à deux fichiers :
 `manifest.json` (nom, icône) et `sw.js`, le *service worker*, qui garde des pages sur l'appareil.

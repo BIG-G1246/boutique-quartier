@@ -36,10 +36,10 @@ class PageTicket extends StatelessWidget {
               Container(
                 margin: const EdgeInsets.only(bottom: 16),
                 padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(color: Couleurs.mangue50, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: Couleurs.ambre50, borderRadius: BorderRadius.circular(12)),
                 child: const Text(
                   'Vente gardée sur le téléphone. Elle partira toute seule au retour du réseau.',
-                  style: TextStyle(color: Couleurs.mangueTexte, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: Couleurs.ambreTexte, fontWeight: FontWeight.w600),
                 ),
               ),
             // Le ticket se déroule comme à la sortie de l'imprimante

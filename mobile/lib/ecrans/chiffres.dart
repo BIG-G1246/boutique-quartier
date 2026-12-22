@@ -54,7 +54,7 @@ class PageChiffres extends StatelessWidget {
                   ),
                   Text(
                     c['nb_jour'] == 1 ? '1 ticket' : '${c['nb_jour']} tickets',
-                    style: const TextStyle(color: Couleurs.mangue, fontWeight: FontWeight.w600),
+                    style: const TextStyle(color: Couleurs.azur, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),

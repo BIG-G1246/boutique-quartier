@@ -2,22 +2,22 @@ import 'package:material_ui/material_ui.dart';
 
 /// La même palette que le site (public/css/palette.css).
 abstract final class Couleurs {
-  static const nuit900 = Color(0xFF0A1440);
-  static const nuit800 = Color(0xFF121F58);
-  static const nuit600 = Color(0xFF22379A);
-  static const nuit300 = Color(0xFFA9B5E3);
-  static const nuit50 = Color(0xFFF0F3FC);
-  static const mangue = Color(0xFFFFBD2E);
-  static const mangueTexte = Color(0xFF855000);
-  static const mangue50 = Color(0xFFFFF3D6);
+  static const nuit900 = Color(0xFF050F38);
+  static const nuit800 = Color(0xFF0A1F5C);
+  static const nuit600 = Color(0xFF0B4BDB);
+  static const nuit300 = Color(0xFFA8BDF0);
+  static const nuit50 = Color(0xFFEFF5FF);
+  static const azur = Color(0xFF1A9BFF);
+  static const ambreTexte = Color(0xFF7D4C00);
+  static const ambre50 = Color(0xFFFFF3DC);
   static const feuille = Color(0xFF1A7453);
   static const feuille50 = Color(0xFFE2F3EB);
   static const piment = Color(0xFFB8352B);
   static const piment50 = Color(0xFFFBE9E6);
-  static const encre = Color(0xFF151C38);
-  static const brume600 = Color(0xFF59617F);
-  static const brume200 = Color(0xFFE4E7F0);
-  static const brume50 = Color(0xFFF6F7FB);
+  static const encre = Color(0xFF101A38);
+  static const brume600 = Color(0xFF56617F);
+  static const brume200 = Color(0xFFE0E7F2);
+  static const brume50 = Color(0xFFF5F8FD);
 }
 
 ThemeData themeBoutique() {
@@ -30,7 +30,7 @@ ThemeData themeBoutique() {
     colorScheme: ColorScheme.fromSeed(
       seedColor: Couleurs.nuit600,
       primary: Couleurs.nuit600,
-      secondary: Couleurs.mangue,
+      secondary: Couleurs.azur,
       error: Couleurs.piment,
       surface: Colors.white,
       onSurface: Couleurs.encre,
@@ -57,9 +57,12 @@ ThemeData themeBoutique() {
         borderSide: const BorderSide(color: Couleurs.brume200),
       ),
     ),
-    navigationBarTheme: const NavigationBarThemeData(
+    navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Colors.white,
-      indicatorColor: Couleurs.mangue,
+      indicatorColor: Couleurs.azur,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (etats) => IconThemeData(color: etats.contains(WidgetState.selected) ? Couleurs.nuit900 : Couleurs.brume600),
+      ),
     ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating, backgroundColor: Couleurs.nuit900),
   );

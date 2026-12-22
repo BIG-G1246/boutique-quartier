@@ -94,7 +94,7 @@ class _PageVendreState extends State<PageVendre> {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                   child: FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: Couleurs.mangue,
+                      backgroundColor: Couleurs.azur,
                       foregroundColor: Couleurs.nuit900,
                       minimumSize: const Size.fromHeight(56),
                     ),

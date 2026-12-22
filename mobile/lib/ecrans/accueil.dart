@@ -65,13 +65,13 @@ class _AccueilState extends State<Accueil> {
                 ? const SizedBox(width: double.infinity)
                 : Container(
                     width: double.infinity,
-                    color: Couleurs.mangue50,
+                    color: Couleurs.ambre50,
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     child: Text(
                       nb == 0
                           ? 'Hors ligne. Tu peux continuer à vendre.'
                           : 'Hors ligne. Ventes gardées sur le téléphone : $nb.',
-                      style: const TextStyle(color: Couleurs.mangueTexte, fontWeight: FontWeight.w600),
+                      style: const TextStyle(color: Couleurs.ambreTexte, fontWeight: FontWeight.w600),
                     ),
                   ),
           ),
