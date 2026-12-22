@@ -15,6 +15,9 @@
             <a class="menu-lien {{ $actif('dashboard') }}" href="{{ route('dashboard') }}"><i class="bi bi-speedometer2"></i>{{ __('Tableau de bord') }}</a>
         @endcan
         <a class="menu-lien {{ $actif('produits.*') }}" href="{{ route('produits.index') }}"><i class="bi bi-box-seam"></i>{{ __('Produits') }}</a>
+        @can('gerer')
+            <a class="menu-lien {{ $actif('stock.*') }}" href="{{ route('stock.index') }}"><i class="bi bi-arrow-left-right"></i>{{ __('Mouvements de stock') }}</a>
+        @endcan
         <a class="menu-lien {{ $actif('ventes.*') }}" href="{{ route('ventes.index') }}"><i class="bi bi-cart-check"></i>{{ __('Ventes') }}</a>
         <a class="menu-lien {{ $actif('clients.*') }}" href="{{ route('clients.index') }}"><i class="bi bi-people"></i>{{ __('Clients') }}</a>
         @can('gerer')

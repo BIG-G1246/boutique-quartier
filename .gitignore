@@ -22,3 +22,7 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Photos des clients : données personnelles
+/public/photos/clients/*
+!/public/photos/clients/.gitkeep

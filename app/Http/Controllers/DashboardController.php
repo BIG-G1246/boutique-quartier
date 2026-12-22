@@ -32,6 +32,10 @@ class DashboardController extends Controller
             ->limit(5)
             ->get(['produits.nom', DB::raw('SUM(ligne_ventes.quantite) as quantite_vendue')]);
 
+        $benefice = $ventesDuMois()
+            ->selectRaw(LigneVente::SQL_BENEFICE . ' as benefice, ' . LigneVente::SQL_VENTES_SANS_COUT . ' as sans_cout')
+            ->first();
+
         $parCategorie = $ventesDuMois()
             ->groupBy('produits.categorie')
             ->orderByDesc('montant')
@@ -60,6 +64,8 @@ class DashboardController extends Controller
             'ventesJour'   => Vente::whereDate('date_vente', today())->sum('total'),
             'nbVentesJour' => Vente::whereDate('date_vente', today())->count(),
             'ventesMois'   => Vente::where('date_vente', '>=', $debutMois)->sum('total'),
+            'benefice'     => (int) $benefice->benefice,
+            'sansCout'     => (int) $benefice->sans_cout,
             'dettes'       => $dettes,
             'alertes'      => $alertes,
             'plusVendus'   => $plusVendus,

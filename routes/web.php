@@ -9,6 +9,7 @@ use App\Http\Controllers\VenteController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FournisseurController;
 use App\Http\Controllers\RapportController;
+use App\Http\Controllers\StockController;
 
 // Page d'accueil publique
 Route::view('/', 'accueil')->name('accueil');
@@ -38,6 +39,10 @@ Route::middleware('auth')->group(function () {
         Route::put('/produits/{produit}', [ProduitController::class, 'update'])->name('produits.update');
         Route::delete('/produits/{produit}', [ProduitController::class, 'archiver'])->name('produits.archiver');
         Route::post('/produits/{produit}/restaurer', [ProduitController::class, 'restaurer'])->name('produits.restaurer');
+        Route::get('/stock', [StockController::class, 'index'])->name('stock.index');
+        Route::get('/produits/{produit}/stock', [StockController::class, 'show'])->name('stock.show');
+        Route::post('/produits/{produit}/stock', [StockController::class, 'store'])->name('stock.store');
+
         Route::resource('fournisseurs', FournisseurController::class)->parameters(['fournisseurs' => 'fournisseur']);
         Route::get('/rapports', [RapportController::class, 'index'])->name('rapports.index');
 

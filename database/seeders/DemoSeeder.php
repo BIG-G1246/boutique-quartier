@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Client;
 use App\Models\Fournisseur;
+use App\Models\MouvementStock;
 use App\Models\Paiement;
 use App\Models\Produit;
 use App\Models\User;
@@ -62,7 +63,14 @@ class DemoSeeder extends Seeder
 
     private function ventes($users, $clients): void
     {
-        for ($i = 0; $i < 45; $i++) {
+        // Dates dans l'ordre : l'historique du stock se lit alors comme dans la vraie vie
+        $dates = collect(range(1, 45))
+            ->map(fn () => now()->subDays(mt_rand(0, 29))->setTime(mt_rand(8, 19), mt_rand(0, 59)))
+            ->map(fn ($date) => $date->gt(now()) ? now() : $date)
+            ->sort();
+        MouvementStock::where('type', 'initial')->update(['created_at' => now()->subDays(30), 'updated_at' => now()->subDays(30)]);
+
+        foreach ($dates as $date) {
             $credit = mt_rand(1, 100) <= 35;
             $client = ($credit || mt_rand(1, 100) <= 30) ? $clients->random() : null;
 
@@ -81,11 +89,6 @@ class DemoSeeder extends Seeder
                 continue;
             }
 
-            $date = now()->subDays(mt_rand(0, 29))->setTime(mt_rand(8, 19), mt_rand(0, 59));
-            if ($date->gt(now())) {
-                $date = now();
-            }
-
             $vente = new Vente([
                 'user_id'       => $users->random()->id,
                 'client_id'     => $client?->id,
@@ -102,8 +105,11 @@ class DemoSeeder extends Seeder
                     'produit_id'    => $produit->id,
                     'quantite'      => $quantite,
                     'prix_unitaire' => $produit->prix_vente,
+                    'prix_achat'    => $produit->prix_achat,
                 ]);
-                $produit->decrement('stock', $quantite);
+                $mouvement = $produit->mouvementer('vente', -$quantite, ['vente_id' => $vente->id, 'user_id' => $vente->user_id]);
+                $mouvement->created_at = $date;
+                $mouvement->save();
             }
         }
     }

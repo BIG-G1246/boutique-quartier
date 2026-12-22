@@ -25,7 +25,7 @@
     @endcan
 </div>
 
-<h2 class="h6 text-uppercase text-muted mb-2">{{ __('Lolenge ya biloko') === 'Lolenge ya biloko' ? __('Catégories') : __('Catégories') }}</h2>
+<h2 class="h6 text-uppercase text-muted mb-2">{{ __('Catégories') }}</h2>
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-4 col-xl-2">
         <a class="cat-carte {{ ! $categorie ? 'active' : '' }}" href="{{ route('produits.index', $parametres(null)) }}">
@@ -70,6 +70,7 @@
                     <th>{{ __('Produit') }}</th>
                     <th>{{ __('Catégorie') }}</th>
                     <th class="text-end">{{ __('Prix') }}</th>
+                    @can('gerer') <th class="text-end">{{ __('Prix d\'achat') }}</th> @endcan
                     <th class="text-end">{{ __('Stock') }}</th>
                     <th>{{ __('État') }}</th>
                     @can('gerer') <th class="text-end">{{ __('Actions') }}</th> @endcan
@@ -87,7 +88,8 @@
                         </td>
                         <td class="fw-semibold">{{ $produit->nom }}</td>
                         <td>{{ __($categories[$produit->categorie] ?? $produit->categorie) }}</td>
-                        <td class="text-end">{{ number_format($produit->prix_vente, 0, ',', ' ') }} FCFA</td>
+                        <td class="text-end text-nowrap">{{ number_format($produit->prix_vente, 0, ',', ' ') }} FCFA</td>
+                        @can('gerer') <td class="text-end text-nowrap text-muted">{{ $produit->prix_achat === null ? '—' : number_format($produit->prix_achat, 0, ',', ' ') . ' FCFA' }}</td> @endcan
                         <td class="text-end">{{ $produit->stock }}</td>
                         <td>
                             @if ($produit->stockBas())
@@ -98,6 +100,7 @@
                         </td>
                         @can('gerer')
                             <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-success" href="{{ route('stock.show', $produit) }}"><i class="bi bi-box-arrow-in-down"></i> {{ __('Stock') }}</a>
                                 <a class="btn btn-sm btn-outline-primary" href="{{ route('produits.edit', $produit) }}"><i class="bi bi-pencil"></i> {{ __('Modifier') }}</a>
                                 <form method="POST" action="{{ route('produits.archiver', $produit) }}" class="d-inline"
                                       data-confirm="{{ __('Archiver ce produit ? Il sera déplacé dans les archives et pourra être restauré à tout moment.') }}">
@@ -108,7 +111,7 @@
                         @endcan
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="text-center text-muted py-4">{{ __('Aucun produit trouvé.') }}</td></tr>
+                    <tr><td colspan="8" class="text-center text-muted py-4">{{ __('Aucun produit trouvé.') }}</td></tr>
                 @endforelse
             </tbody>
         </table>

@@ -28,6 +28,8 @@
         <div class="carte p-4 h-100">
             <div class="text-muted small text-uppercase">{{ __('Ventes du mois') }}</div>
             <div class="fs-3 fw-bold">{{ $fcfa($ventesMois) }}</div>
+            <div class="small"><span class="text-muted">{{ __('Bénéfice du mois') }} :</span> <strong class="{{ $benefice < 0 ? 'text-danger' : 'text-success' }}">{{ $fcfa($benefice) }}</strong></div>
+            @if ($sansCout > 0) <div class="small text-warning-emphasis">{{ __("Calcul incomplet : :montant de ventes sans prix d'achat.", ['montant' => $fcfa($sansCout)]) }}</div> @endif
         </div>
     </div>
     <div class="col-sm-6 col-xl-3">
@@ -64,7 +66,7 @@
             <h2 class="h6 text-uppercase text-muted mb-3">{{ __('Alertes de stock') }}</h2>
             @forelse ($alertes as $produit)
                 <div class="d-flex justify-content-between align-items-center border-bottom py-2">
-                    <a class="text-decoration-none" href="{{ route('produits.edit', $produit) }}">{{ $produit->nom }}</a>
+                    <a class="text-decoration-none" href="{{ route('stock.show', $produit) }}">{{ $produit->nom }}</a>
                     <span class="badge text-bg-danger">{{ $produit->stock }} / {{ $produit->seuil_alerte }}</span>
                 </div>
             @empty

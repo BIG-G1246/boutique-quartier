@@ -15,7 +15,7 @@ class VenteController extends Controller
     public function index(Request $request)
     {
         // Filtres lus dans l'URL, vérifiés avant usage
-        $date     = fn ($v) => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $v) ? $v : null;
+        $date     = fn ($v) => is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) && strtotime($v) ? $v : null;
         $du       = $date($request->query('du'));
         $au       = $date($request->query('au'));
         $type     = in_array($request->query('type'), ['comptant', 'credit'], true) ? $request->query('type') : null;
@@ -59,7 +59,7 @@ class VenteController extends Controller
             'client_id'           => ['nullable', 'exists:clients,id', Rule::requiredIf($request->input('type_paiement') === 'credit')],
             'lignes'              => ['required', 'array', 'min:1'],
             'lignes.*.produit_id' => ['required', 'integer', 'exists:produits,id'],
-            'lignes.*.quantite'   => ['required', 'integer', 'min:1'],
+            'lignes.*.quantite'   => ['required', 'integer', 'min:1', 'max:100000'],
         ]);
 
         $vente = DB::transaction(function () use ($donnees) {
@@ -71,6 +71,7 @@ class VenteController extends Controller
             // Verrou : deux ventes simultanées ne peuvent pas vendre le même dernier article
             $produits = Produit::whereIn('id', $quantites->keys())
                 ->where('actif', true)
+                ->orderBy('id')
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id');
@@ -106,8 +107,9 @@ class VenteController extends Controller
                     'produit_id'    => $id,
                     'quantite'      => $quantite,
                     'prix_unitaire' => $produit->prix_vente,   // prix figé au moment de la vente
+                    'prix_achat'    => $produit->prix_achat,
                 ]);
-                $produit->decrement('stock', $quantite);
+                $produit->mouvementer('vente', -$quantite, ['vente_id' => $vente->id]);
             }
 
             return $vente;

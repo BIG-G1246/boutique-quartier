@@ -50,6 +50,11 @@
                     {{ __('Vente sans client') }}
                 @endif
             </div>
+            @can('gerer')
+                @php($inconnu = $vente->lignes->contains(fn ($l) => $l->prix_achat === null))
+                <div class="text-muted small mt-3">{{ __('Bénéfice') }}</div>
+                <div class="fw-semibold">{{ $inconnu ? __("prix d'achat inconnu") : number_format($vente->lignes->sum(fn ($l) => $l->benefice()), 0, ',', ' ') . ' FCFA' }}</div>
+            @endcan
         </div>
     </div>
 </div>

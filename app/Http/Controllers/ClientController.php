@@ -12,7 +12,7 @@ class ClientController extends Controller
 {
     public function index(Request $request)
     {
-        $recherche = trim((string) $request->query('q', ''));
+        $recherche = is_string($request->query('q')) ? trim($request->query('q')) : '';
 
         $clients = Client::query()
             ->withSum(['ventes as credits' => fn ($q) => $q->where('type_paiement', 'credit')], 'total')

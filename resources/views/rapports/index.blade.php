@@ -37,12 +37,14 @@
 </form>
 
 <div class="row g-3 mb-3">
-    <div class="col-6 col-xl-3"><div class="carte p-3 h-100"><div class="text-muted small text-uppercase">{{ __('Nombre de ventes') }}</div><div class="fs-4 fw-bold">{{ $resume->nb }}</div></div></div>
-    <div class="col-6 col-xl-3"><div class="carte p-3 h-100"><div class="text-muted small text-uppercase">{{ __('Total des ventes') }}</div><div class="fs-4 fw-bold">{{ $fcfa($resume->total) }}</div>
+    <div class="col-6 col-xl"><div class="carte p-3 h-100"><div class="text-muted small text-uppercase">{{ __('Nombre de ventes') }}</div><div class="fs-4 fw-bold">{{ $resume->nb }}</div></div></div>
+    <div class="col-6 col-xl"><div class="carte p-3 h-100"><div class="text-muted small text-uppercase">{{ __('Total des ventes') }}</div><div class="fs-4 fw-bold">{{ $fcfa($resume->total) }}</div>
         <div class="small text-muted">{{ __('Dont comptant') }} : {{ $fcfa($resume->comptant) }}<br>{{ __('Dont à crédit') }} : {{ $fcfa($resume->credit) }}</div></div></div>
-    <div class="col-6 col-xl-3"><div class="carte p-3 h-100"><div class="text-muted small text-uppercase">{{ __('Argent encaissé') }}</div><div class="fs-4 fw-bold text-success">{{ $fcfa($totalEncaisse) }}</div>
+    <div class="col-6 col-xl"><div class="carte p-3 h-100"><div class="text-muted small text-uppercase">{{ __('Bénéfice') }}</div><div class="fs-4 fw-bold {{ $benefice < 0 ? 'text-danger' : 'text-success' }}">{{ $fcfa($benefice) }}</div>
+        @if ($sansCout > 0) <div class="small text-warning-emphasis">{{ __("Calcul incomplet : :montant de ventes sans prix d'achat.", ['montant' => $fcfa($sansCout)]) }}</div> @endif</div></div>
+    <div class="col-6 col-xl"><div class="carte p-3 h-100"><div class="text-muted small text-uppercase">{{ __('Argent encaissé') }}</div><div class="fs-4 fw-bold text-success">{{ $fcfa($totalEncaisse) }}</div>
         <div class="small text-muted">{{ __('(comptant + dettes payées)') }}</div></div></div>
-    <div class="col-6 col-xl-3"><div class="carte p-3 h-100"><div class="text-muted small text-uppercase">{{ __('Dettes en cours') }}</div><div class="fs-4 fw-bold {{ $dettes > 0 ? 'text-danger' : 'text-success' }}">{{ $fcfa($dettes) }}</div></div></div>
+    <div class="col-6 col-xl"><div class="carte p-3 h-100"><div class="text-muted small text-uppercase">{{ __('Dettes en cours') }}</div><div class="fs-4 fw-bold {{ $dettes > 0 ? 'text-danger' : 'text-success' }}">{{ $fcfa($dettes) }}</div></div></div>
 </div>
 
 <div class="row g-3 mb-3">
@@ -52,7 +54,8 @@
             @forelse ($plusVendus as $i => $l)
                 <div class="d-flex justify-content-between border-bottom py-2">
                     <span><span class="text-muted me-2">{{ $i + 1 }}.</span>{{ $l->nom }}</span>
-                    <span><strong>{{ __(':qte vendu(s)', ['qte' => $l->qte_vendue]) }}</strong> · {{ $fcfa($l->montant) }}</span>
+                    <span><strong>{{ __(':qte vendu(s)', ['qte' => $l->qte_vendue]) }}</strong> · {{ $fcfa($l->montant) }}
+                        <small class="text-muted d-block text-end">{{ __('Bénéfice') }} : {{ $l->sans_cout > 0 ? __("prix d'achat inconnu") : $fcfa($l->benefice) }}</small></span>
                 </div>
             @empty
                 <p class="text-muted mb-0">{{ __('Aucune donnée sur cette période.') }}</p>

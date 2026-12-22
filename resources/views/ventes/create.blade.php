@@ -128,7 +128,7 @@
     });
 
     // Reprise : soit après une erreur de validation, soit au retour de « Nouveau client »
-    const anciennes = @json(old('lignes', []));
+    const anciennes = @json(array_values((array) old('lignes', [])));
     let sauvegarde = null;
     try {
         sauvegarde = JSON.parse(sessionStorage.getItem('vente_en_cours'));
