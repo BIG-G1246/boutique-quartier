@@ -2,6 +2,7 @@
 
 Application web de gestion pour les boutiques de quartier : stock, ventes, bénéfice,
 crédits clients et fournisseurs. Laravel 12, MySQL, Bootstrap 5, en français et en lingala.
+Application Android avec Flutter dans le dossier `mobile/`.
 
 - Installation et fonctionnalités : [LISEZMOI.md](LISEZMOI.md)
 - Passer de la version 1 à la version 2 : [MISE_A_JOUR_V2.md](MISE_A_JOUR_V2.md)

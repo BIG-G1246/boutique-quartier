@@ -21,11 +21,15 @@ Ne supprime ni `.env` ni `vendor` : ils ne sont pas dans le ZIP, et l'applicatio
 Ouvre un terminal dans le dossier du projet :
 
 ```
+composer install
 php artisan optimize:clear
 php artisan migrate
 ```
 
-`migrate` ajoute les nouvelles colonnes et la nouvelle table. **N'utilise jamais `migrate:fresh`** : cette commande efface tout.
+`composer install` a besoin d'Internet : il télécharge Sanctum, le module qui protège l'application mobile.
+Ne saute pas cette ligne, sinon le site affiche une erreur.
+
+`migrate` ajoute les nouvelles colonnes et les nouvelles tables. **N'utilise jamais `migrate:fresh`** : cette commande efface tout.
 
 Puis lance l'application : `php artisan serve`. Si l'ancien design reste affiché, appuie sur **Ctrl + F5**.
 
@@ -49,11 +53,12 @@ Tant qu'un prix manque, le rapport affiche « Calcul incomplet ».
 | Pas de bénéfice | Bénéfice du mois, par période, par produit et par vente |
 | Stock modifié à la main, sans trace | Bouton **Stock** : réapprovisionnement, perte ou inventaire, avec historique |
 | Icônes absentes sans Internet | Icônes enregistrées dans le projet |
-| Aucun test | 24 tests automatiques : `php artisan test` |
+| Aucun test | 28 tests automatiques : `php artisan test`, et 7 pour l'application mobile |
 | Couleurs de Bootstrap mélangées | Palette propre à la boutique, dans `public/css/palette.css` |
 | Menu fixe | Menu qui se replie et se déroule ; barre de navigation en bas sur téléphone |
 | Vente avec des listes déroulantes | On touche les photos des produits, le panier se remplit |
 | Pas de ticket | Ticket à imprimer après chaque vente (papier 80 mm ou A4) |
+| Pas d'application mobile | Application Android faite avec Flutter, reliée à la même base |
 | Vente impossible sans réseau | Vente gardée sur l'appareil, puis envoyée toute seule |
 
 ### Bugs corrigés
@@ -85,7 +90,45 @@ Si le stock a été vendu ailleurs entre-temps, la vente reste dans « Ventes en
 **Installer l'application** (seulement en https, ou sur le PC) : dans Chrome, ouvre le menu de la boutique,
 puis **Installer l'application**. Sur iPhone : bouton Partager, puis **Sur l'écran d'accueil**.
 
+## L'application Android (Flutter)
+
+Elle permet de vendre avec un panier, d'imprimer ou de partager le ticket (par WhatsApp par exemple), de voir les ventes,
+d'ajouter un client et d'encaisser une dette. Le gérant voit aussi les chiffres du jour et du mois.
+
+**Installer :**
+1. Envoie le fichier `Boutique-de-quartier.apk` sur ton téléphone Android et ouvre-le.
+2. Android demande d'autoriser l'installation depuis cette source : accepte. C'est normal pour une application
+   qui ne vient pas du Play Store.
+
+**Se connecter :**
+1. Mets le PC et le téléphone sur le même Wi-Fi.
+2. Sur le PC, lance `php artisan serve --host=0.0.0.0` et accepte la demande du pare-feu Windows.
+3. Tape `ipconfig` et note l'« Adresse IPv4 ».
+4. Dans l'application, écris cette adresse suivie de `:8000`, par exemple `192.168.1.20:8000`,
+   puis l'e-mail et le mot de passe du site.
+
+La première connexion a besoin du PC. Ensuite l'application s'ouvre et vend sans réseau, même fermée puis rouverte.
+Les ventes partent quand l'application est ouverte et que le PC répond. Sans réseau, on ne peut pas ajouter un client ni encaisser une dette.
+
+**Avant d'installer une nouvelle version**, vérifie qu'aucune vente n'est « En attente ». Il faut désinstaller
+l'ancienne version, ce qui efface les ventes pas encore envoyées.
+
+Sur iPhone, utilise le site dans Safari : fabriquer l'application iPhone demande un Mac et un compte Apple payant.
+
 ## Comprendre les nouveautés (utile devant un jury)
+
+**Flutter.** Un outil gratuit de Google pour faire des applications de téléphone avec un seul code, écrit en langage Dart.
+L'écran est un assemblage de petits blocs appelés *widgets* : un bouton, une image, une liste. Le code est dans `mobile/lib`.
+
+**API.** Les pages du site renvoient du HTML, fait pour un navigateur. L'API (`routes/api.php`) renvoie les mêmes données
+en JSON, un texte simple que l'application sait lire. L'application ne touche jamais la base directement :
+elle demande à Laravel, qui vérifie les droits et le stock avec les mêmes contrôleurs que le site.
+
+**Jeton (Sanctum).** À la connexion, le serveur donne au téléphone un code secret valable 90 jours. Le téléphone le montre
+à chaque demande, et ne garde jamais le mot de passe. Se déconnecter annule le jeton.
+
+**APK.** Le fichier d'installation d'une application Android. GitHub le fabrique tout seul
+(`.github/workflows/mobile.yml`) après avoir passé les tests.
 
 **Migration.** Un fichier PHP qui décrit un changement de la base. Laravel note celles déjà
 exécutées dans la table `migrations` et ne lance que les nouvelles. C'est pour cela que tes données restent.

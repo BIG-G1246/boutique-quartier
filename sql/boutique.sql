@@ -252,6 +252,23 @@ INSERT INTO `ligne_ventes` (`id`, `vente_id`, `produit_id`, `quantite`, `prix_un
 INSERT INTO `ligne_ventes` (`id`, `vente_id`, `produit_id`, `quantite`, `prix_unitaire`, `prix_achat`, `created_at`, `updated_at`) VALUES (110,49,4,2,1000,750,'2026-12-18 03:52:35','2026-12-18 03:52:35');
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `personal_access_tokens` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `tokenable_type` varchar(255) NOT NULL,
+  `tokenable_id` bigint(20) unsigned NOT NULL,
+  `name` text NOT NULL,
+  `token` varchar(64) NOT NULL,
+  `abilities` text DEFAULT NULL,
+  `last_used_at` timestamp NULL DEFAULT NULL,
+  `expires_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `personal_access_tokens_token_unique` (`token`),
+  KEY `personal_access_tokens_tokenable_type_tokenable_id_index` (`tokenable_type`,`tokenable_id`),
+  KEY `personal_access_tokens_expires_at_index` (`expires_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `migrations` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `migration` varchar(255) NOT NULL,
@@ -274,6 +291,7 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (11,'2026_12_15_112
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (12,'2026_12_22_200000_add_prix_achat',4);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (13,'2026_12_22_200100_create_mouvements_stock_table',4);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (14,'2026_12_22_200200_add_reference_to_ventes_table',5);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (15,'2026_12_22_200300_create_personal_access_tokens_table',5);
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `mouvements_stock` (

@@ -44,6 +44,13 @@ Prérequis : PHP 8.2, Composer, MySQL (XAMPP convient).
 Variante : importer `sql/boutique.sql` dans phpMyAdmin à la place de l'étape 4,
 puis lancer `php artisan comptes:motdepasse`.
 
+## Application mobile (dossier `mobile/`)
+
+Application Android écrite avec Flutter, reliée au site par l'API de `routes/api.php` (jetons Laravel Sanctum) :
+vente, ticket, ventes hors ligne, clients et dettes, chiffres du gérant.
+GitHub Actions fabrique le fichier APK à chaque modification. Installation : voir `MISE_A_JOUR_V2.md`.
+Pour la modifier : installer Flutter 3.50, puis `flutter pub get`, `flutter test` et `flutter run` dans `mobile/`.
+
 ## Comptes de test
 
 | Rôle | E-mail | Mot de passe |

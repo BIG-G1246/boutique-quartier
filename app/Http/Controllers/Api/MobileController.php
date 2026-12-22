@@ -49,11 +49,10 @@ class MobileController extends Controller
             'nom'        => config('app.name'),
             'adresse'    => config('boutique.adresse'),
             'telephone'  => config('boutique.telephone'),
-            'categories' => Produit::CATEGORIES,
             'produits'   => Produit::where('actif', true)->orderBy('nom')->get()->map(fn ($p) => [
                 'id'        => $p->id,
                 'nom'       => $p->nom,
-                'categorie' => $p->categorie,
+                'categorie' => Produit::CATEGORIES[$p->categorie] ?? $p->categorie,
                 'prix'      => $p->prix_vente,
                 'stock'     => $p->stock,
                 'stock_bas' => $p->stockBas(),
