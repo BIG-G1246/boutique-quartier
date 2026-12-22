@@ -41,6 +41,10 @@ class ClientController extends Controller
 
         $client = Client::create($donnees);
 
+        if ($request->expectsJson()) {
+            return response()->json(['id' => $client->id, 'nom' => $client->nom, 'telephone' => $client->telephone, 'dette' => 0], 201);
+        }
+
         // Venu du formulaire de vente : on y retourne avec le client choisi
         if ($request->input('retour') === 'vente') {
             return redirect()->route('ventes.create', ['client' => $client->id])

@@ -35,6 +35,10 @@ class PaiementController extends Controller
             ]);
         });
 
+        if ($request->expectsJson()) {
+            return response()->json(['dette' => $client->dette()]);
+        }
+
         return redirect()->route('clients.show', $client)->with('succes', __('Paiement enregistré.'));
     }
 }
