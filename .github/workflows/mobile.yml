@@ -23,10 +23,11 @@ jobs:
         working-directory: mobile
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle   # garde les modules Android d'une fois à l'autre
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.4'
@@ -35,7 +36,8 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
-      - run: flutter build apk --release
+      # Le dépôt Maven refuse parfois les téléchargements trop rapprochés (erreur 429) : on attend, puis on reprend
+      - run: flutter build apk --release || (sleep 90 && flutter build apk --release)
       - uses: actions/upload-artifact@v4
         with:
           name: boutique-de-quartier-apk
