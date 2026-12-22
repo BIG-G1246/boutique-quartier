@@ -96,7 +96,9 @@ Elle permet de vendre avec un panier, d'imprimer ou de partager le ticket (par W
 d'ajouter un client et d'encaisser une dette. Le gérant voit aussi les chiffres du jour et du mois.
 
 **Installer :**
-1. Envoie le fichier `Boutique-de-quartier.apk` sur ton téléphone Android et ouvre-le.
+1. Attends environ 10 minutes après la fusion de la pull request : GitHub fabrique le fichier. Puis, sur ton téléphone Android, ouvre
+   https://github.com/BIG-G1246/boutique-quartier/releases/download/application-mobile/Boutique-de-quartier.apk
+   et ouvre le fichier téléchargé.
 2. Android demande d'autoriser l'installation depuis cette source : accepte. C'est normal pour une application
    qui ne vient pas du Play Store.
 

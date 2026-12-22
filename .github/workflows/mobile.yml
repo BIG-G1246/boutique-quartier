@@ -41,3 +41,26 @@ jobs:
           name: boutique-de-quartier-apk
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+
+  # Une fois la modification fusionnée dans main, le fichier est mis en ligne à une adresse qui ne change pas :
+  # https://github.com/BIG-G1246/boutique-quartier/releases/download/application-mobile/Boutique-de-quartier.apk
+  publier:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: boutique-de-quartier-apk
+      - run: mv app-release.apk Boutique-de-quartier.apk
+      - name: Créer la page de téléchargement la première fois
+        run: |
+          gh release view application-mobile > /dev/null 2>&1 || gh release create application-mobile \
+            --target "$GITHUB_SHA" --title "Application Android" \
+            --notes "Ouvre ce fichier sur un téléphone Android pour installer l'application. Guide : MISE_A_JOUR_V2.md"
+      - run: gh release upload application-mobile Boutique-de-quartier.apk --clobber
