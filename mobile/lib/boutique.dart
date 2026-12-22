@@ -171,9 +171,7 @@ class Boutique extends ChangeNotifier {
   }
 
   Future<void> connecter(String adresseServeur, String email, String motDePasse) async {
-    var s = adresseServeur.trim().replaceAll(RegExp(r'/+$'), '');
-    if (!s.startsWith('http')) s = 'http://$s';
-    serveur = s;
+    serveur = adresseComplete(adresseServeur);
     final r = await _demander('POST', 'connexion', {'email': email.trim(), 'password': motDePasse});
     _jeton = r['jeton'];
     _lireUtilisateur(r['utilisateur']);
@@ -402,6 +400,14 @@ class Boutique extends ChangeNotifier {
     await _demander('POST', 'clients/${c.id}/paiements', {'montant': montant, 'mode_paiement': mode});
     await actualiser();
   }
+}
+
+/// « ma-boutique.alwaysdata.net » est en ligne, donc en https. « 192.168.1.20:8000 » est le PC, en http.
+String adresseComplete(String saisie) {
+  final s = saisie.trim().replaceAll(RegExp(r'/+$'), '');
+  if (RegExp(r'^https?://', caseSensitive: false).hasMatch(s)) return s;
+  final surPlace = s.contains(':') || !s.contains('.') || RegExp(r'^[\d.]+$').hasMatch(s);
+  return '${surPlace ? 'http' : 'https'}://$s';
 }
 
 /// Un numéro unique par vente (UUID v4) : si elle est envoyée deux fois, le serveur la reconnaît.

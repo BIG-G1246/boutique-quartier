@@ -51,6 +51,10 @@ vente, ticket, ventes hors ligne, clients et dettes, chiffres du gérant.
 GitHub Actions fabrique le fichier APK à chaque modification. Installation : voir `MISE_A_JOUR_V2.md`.
 Pour la modifier : installer Flutter 3.50, puis `flutter pub get`, `flutter test` et `flutter run` dans `mobile/`.
 
+## Mise en ligne
+
+Voir `MISE_EN_LIGNE.md` : un script installe la boutique chez un hébergeur, puis la met à jour.
+
 ## Comptes de test
 
 | Rôle | E-mail | Mot de passe |

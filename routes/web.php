@@ -22,7 +22,7 @@ Route::get('/langue/{locale}', function (string $locale) {
 
 // Connexion
 Route::get('/connexion', [AuthController::class, 'formulaire'])->name('login')->middleware('guest');
-Route::post('/connexion', [AuthController::class, 'connecter'])->middleware(['guest', 'throttle:5,1']);
+Route::post('/connexion', [AuthController::class, 'connecter'])->middleware(['guest', 'throttle:connexion']);
 Route::post('/deconnexion', [AuthController::class, 'deconnecter'])->name('logout')->middleware('auth');
 
 Route::middleware('auth')->group(function () {

@@ -144,6 +144,13 @@ void main() {
     expect(b.articles, 1);
   });
 
+  test('adresse de la boutique : https en ligne, http sur le PC', () {
+    expect(adresseComplete(' ma-boutique.alwaysdata.net/ '), 'https://ma-boutique.alwaysdata.net');
+    expect(adresseComplete('192.168.1.20:8000'), 'http://192.168.1.20:8000');
+    expect(adresseComplete('192.168.1.20'), 'http://192.168.1.20');
+    expect(adresseComplete('https://a.cg'), 'https://a.cg');
+  });
+
   test('montants, référence et ticket PDF', () async {
     expect(fcfa(1250000), '1\u00A0250\u00A0000\u00A0FCFA');
     expect(nouvelleReference(), matches(RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')));

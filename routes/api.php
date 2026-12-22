@@ -9,7 +9,7 @@ use App\Http\Controllers\PaiementController;
 use App\Http\Controllers\VenteController;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/connexion', [MobileController::class, 'connecter'])->middleware('throttle:5,1')->name('api.connexion');
+Route::post('/connexion', [MobileController::class, 'connecter'])->middleware('throttle:connexion')->name('api.connexion');
 
 Route::middleware('auth:sanctum')->name('api.')->group(function () {
     Route::post('/deconnexion', [MobileController::class, 'deconnecter'])->name('deconnexion');

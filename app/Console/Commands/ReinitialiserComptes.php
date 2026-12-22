@@ -28,6 +28,7 @@ class ReinitialiserComptes extends Command
         foreach ($comptes as $role => [$nom, $email, $motDePasse]) {
             $compte = User::firstOrNew(['email' => $email]);
             $compte->fill(['name' => $compte->name ?? $nom, 'role' => $role, 'password' => $motDePasse])->save();
+            $compte->tokens()->delete();   // les téléphones déjà connectés devront se reconnecter
             $this->info("{$email} : mot de passe mis à jour.");
         }
 

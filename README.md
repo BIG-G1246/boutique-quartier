@@ -6,3 +6,4 @@ Application Android avec Flutter dans le dossier `mobile/`.
 
 - Installation et fonctionnalités : [LISEZMOI.md](LISEZMOI.md)
 - Passer de la version 1 à la version 2 : [MISE_A_JOUR_V2.md](MISE_A_JOUR_V2.md)
+- Mettre la boutique en ligne : [MISE_EN_LIGNE.md](MISE_EN_LIGNE.md)

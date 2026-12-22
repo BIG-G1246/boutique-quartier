@@ -53,7 +53,7 @@ Tant qu'un prix manque, le rapport affiche « Calcul incomplet ».
 | Pas de bénéfice | Bénéfice du mois, par période, par produit et par vente |
 | Stock modifié à la main, sans trace | Bouton **Stock** : réapprovisionnement, perte ou inventaire, avec historique |
 | Icônes absentes sans Internet | Icônes enregistrées dans le projet |
-| Aucun test | 28 tests automatiques : `php artisan test`, et 7 pour l'application mobile |
+| Aucun test | 30 tests automatiques : `php artisan test`, et 8 pour l'application mobile |
 | Couleurs de Bootstrap mélangées | Palette propre à la boutique, dans `public/css/palette.css` |
 | Menu fixe | Menu qui se replie et se déroule ; barre de navigation en bas sur téléphone |
 | Vente avec des listes déroulantes | On touche les photos des produits, le panier se remplit |
