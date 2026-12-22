@@ -1,0 +1,16 @@
+{
+    "name": "Boutique de quartier",
+    "short_name": "Boutique",
+    "description": "Stock, ventes et crédits de votre boutique",
+    "lang": "fr",
+    "start_url": "./ventes/creer",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#050f38",
+    "theme_color": "#050f38",
+    "icons": [
+        { "src": "img/icone-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "img/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "img/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}

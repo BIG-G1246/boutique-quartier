@@ -5,7 +5,7 @@
 @section('contenu')
 @php($retour = ! $client->exists && old('retour', request('retour')) === 'vente')
 
-<h1 class="h3 mb-3">{{ $client->exists ? __('Modifier le client') : __('Nouveau client') }}</h1>
+<h1 class="h3 mb-4">{{ $client->exists ? __('Modifier le client') : __('Nouveau client') }}</h1>
 
 <form method="POST" enctype="multipart/form-data" class="carte p-4 row g-3" style="max-width: 560px;"
       action="{{ $client->exists ? route('clients.update', $client) : route('clients.store') }}">

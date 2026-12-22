@@ -8,12 +8,12 @@
     $parametres = fn ($cat) => array_filter(['categorie' => $cat, 'q' => $recherche ?: null]);
 @endphp
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
         <h1 class="h3 mb-0">{{ __('Produits en stock') }}</h1>
         <div class="text-muted">{{ __(':count produit(s)', ['count' => $produits->count()]) }}
             @if ($nbAlertes > 0)
-                · <span class="text-danger fw-semibold"><i class="bi bi-exclamation-triangle"></i> {{ __(':count bientôt épuisé(s)', ['count' => $nbAlertes]) }}</span>
+                <span class="text-danger fw-semibold ms-2"><i class="bi bi-exclamation-triangle"></i> {{ __(':count bientôt épuisé(s)', ['count' => $nbAlertes]) }}</span>
             @endif
         </div>
     </div>
@@ -25,27 +25,14 @@
     @endcan
 </div>
 
-<h2 class="h6 text-uppercase text-muted mb-2">{{ __('Lolenge ya biloko') === 'Lolenge ya biloko' ? __('Catégories') : __('Catégories') }}</h2>
-<div class="row g-3 mb-4">
-    <div class="col-6 col-md-4 col-xl-2">
-        <a class="cat-carte {{ ! $categorie ? 'active' : '' }}" href="{{ route('produits.index', $parametres(null)) }}">
-            <span class="cat-icone"><i class="bi bi-shop"></i></span>
-            <div class="fw-semibold">{{ __('Tous les produits') }}</div>
-            <div class="text-muted small">{{ __(':count produit(s)', ['count' => $comptes->sum()]) }}</div>
-        </a>
-    </div>
+<div class="filtres mb-3">
+    <a class="filtre {{ ! $categorie ? 'active' : '' }}" href="{{ route('produits.index', $parametres(null)) }}">{{ __('Tous les produits') }} <small>{{ $comptes->sum() }}</small></a>
     @foreach ($categories as $cle => $libelle)
-        <div class="col-6 col-md-4 col-xl-2">
-            <a class="cat-carte {{ $categorie === $cle ? 'active' : '' }}" href="{{ route('produits.index', $parametres($cle)) }}">
-                <span class="cat-icone"><i class="bi {{ $icones[$cle] ?? 'bi-grid' }}"></i></span>
-                <div class="fw-semibold">{{ __($libelle) }}</div>
-                <div class="text-muted small">{{ __(':count produit(s)', ['count' => $comptes[$cle] ?? 0]) }}</div>
-            </a>
-        </div>
+        <a class="filtre {{ $categorie === $cle ? 'active' : '' }}" href="{{ route('produits.index', $parametres($cle)) }}"><i class="bi {{ $icones[$cle] ?? 'bi-grid' }}"></i>{{ __($libelle) }} <small>{{ $comptes[$cle] ?? 0 }}</small></a>
     @endforeach
 </div>
 
-<form method="GET" action="{{ route('produits.index') }}" class="row g-2 mb-3">
+<form method="GET" action="{{ route('produits.index') }}" class="row g-2 mb-4">
     @if ($categorie) <input type="hidden" name="categorie" value="{{ $categorie }}"> @endif
     <div class="col-sm-8 col-md-6">
         <div class="input-group">
@@ -70,6 +57,7 @@
                     <th>{{ __('Produit') }}</th>
                     <th>{{ __('Catégorie') }}</th>
                     <th class="text-end">{{ __('Prix') }}</th>
+                    @can('gerer') <th class="text-end">{{ __('Prix d\'achat') }}</th> @endcan
                     <th class="text-end">{{ __('Stock') }}</th>
                     <th>{{ __('État') }}</th>
                     @can('gerer') <th class="text-end">{{ __('Actions') }}</th> @endcan
@@ -87,7 +75,8 @@
                         </td>
                         <td class="fw-semibold">{{ $produit->nom }}</td>
                         <td>{{ __($categories[$produit->categorie] ?? $produit->categorie) }}</td>
-                        <td class="text-end">{{ number_format($produit->prix_vente, 0, ',', ' ') }} FCFA</td>
+                        <td class="text-end text-nowrap">{{ number_format($produit->prix_vente, 0, ',', ' ') }} FCFA</td>
+                        @can('gerer') <td class="text-end text-nowrap text-muted">{{ $produit->prix_achat === null ? '—' : number_format($produit->prix_achat, 0, ',', ' ') . ' FCFA' }}</td> @endcan
                         <td class="text-end">{{ $produit->stock }}</td>
                         <td>
                             @if ($produit->stockBas())
@@ -98,6 +87,7 @@
                         </td>
                         @can('gerer')
                             <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-success" href="{{ route('stock.show', $produit) }}"><i class="bi bi-box-arrow-in-down"></i> {{ __('Stock') }}</a>
                                 <a class="btn btn-sm btn-outline-primary" href="{{ route('produits.edit', $produit) }}"><i class="bi bi-pencil"></i> {{ __('Modifier') }}</a>
                                 <form method="POST" action="{{ route('produits.archiver', $produit) }}" class="d-inline"
                                       data-confirm="{{ __('Archiver ce produit ? Il sera déplacé dans les archives et pourra être restauré à tout moment.') }}">
@@ -108,7 +98,7 @@
                         @endcan
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="text-center text-muted py-4">{{ __('Aucun produit trouvé.') }}</td></tr>
+                    <tr><td colspan="8" class="text-center text-muted py-4">{{ __('Aucun produit trouvé.') }}</td></tr>
                 @endforelse
             </tbody>
         </table>

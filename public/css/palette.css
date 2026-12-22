@@ -1,0 +1,66 @@
+/* ==========================================================================
+   Palette « Boutique de quartier »
+   Les bleus viennent du logo : le bleu nuit de l'enseigne, le bleu vif du store, l'azur de l'anneau.
+   Pour changer l'apparence de toute l'application, on modifie seulement ce fichier.
+
+   Règles d'emploi
+   - nuit    : structure, titres, boutons principaux
+   - azur    : vendre, et l'élément à regarder en premier. Rien d'autre.
+   - feuille : uniquement « c'est bon » (en stock, payé, gain)
+   - ambre   : uniquement « à suivre » (à crédit, en attente, hors ligne)
+   - piment  : uniquement « attention » (stock bas, dette, perte)
+   - brume   : fonds, traits et textes secondaires
+   ========================================================================== */
+:root {
+    --nuit-900: #050f38;
+    --nuit-800: #0a1f5c;
+    --nuit-600: #0b4bdb;   /* boutons, liens */
+    --nuit-300: #a8bdf0;
+    --nuit-100: #dde8fd;
+    --nuit-50:  #eff5ff;
+
+    --azur:     #1a9bff;
+    --azur-vif: #58b6ff;
+
+    --ambre:       #e39a1c;
+    --ambre-texte: #7d4c00;
+    --ambre-50:    #fff3dc;
+
+    --feuille:    #1a7453;
+    --feuille-50: #e2f3eb;
+
+    --piment:    #b8352b;
+    --piment-50: #fbe9e6;
+
+    --encre:     #101a38;   /* texte */
+    --brume-600: #56617f;   /* texte secondaire */
+    --brume-300: #c5cfe2;
+    --brume-200: #e0e7f2;   /* traits */
+    --brume-50:  #f5f8fd;   /* fond de page */
+    --blanc:     #ffffff;
+
+    --rayon-s: 10px;
+    --rayon-m: 14px;
+    --rayon-l: 22px;
+    --releve: 0 1px 2px rgba(5, 15, 56, .05), 0 10px 30px -18px rgba(5, 15, 56, .22);
+    --doux: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* La palette remplace les couleurs d'origine de Bootstrap */
+:root, [data-bs-theme=light] {
+    --bs-primary: var(--nuit-600);          --bs-primary-rgb: 11, 75, 219;
+    --bs-success: var(--feuille);           --bs-success-rgb: 26, 116, 83;
+    --bs-danger: var(--piment);             --bs-danger-rgb: 184, 53, 43;
+    --bs-warning: var(--ambre);            --bs-warning-rgb: 227, 154, 28;
+    --bs-secondary: var(--brume-600);       --bs-secondary-rgb: 86, 97, 127;
+    --bs-light-rgb: 239, 245, 255;
+    --bs-primary-bg-subtle: var(--nuit-100);
+    --bs-warning-text-emphasis: var(--ambre-texte);
+    --bs-body-color: var(--encre);          --bs-body-color-rgb: 16, 26, 56;
+    --bs-body-bg: var(--brume-50);
+    --bs-secondary-color: var(--brume-600);
+    --bs-border-color: var(--brume-200);
+    --bs-link-color: var(--nuit-600);       --bs-link-color-rgb: 11, 75, 219;
+    --bs-link-hover-color: var(--nuit-900); --bs-link-hover-color-rgb: 5, 15, 56;
+    --bs-font-sans-serif: "Onest", system-ui, "Segoe UI", Roboto, sans-serif;
+}

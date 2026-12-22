@@ -9,12 +9,16 @@ Auteur : BAZIMBAKANA NDOUNDOU Gervely Dieuveil · Projet de soutenance · IBanT,
 ## Fonctionnalités
 
 - Connexion sécurisée, deux profils : **gérant** (tout) et **vendeur** (ventes, paiements, consultation)
-- Produits : catégories, prix en FCFA, stock, seuil d'alerte, photos, archivage et restauration
+- Produits : catégories, prix d'achat et de vente en FCFA, stock, seuil d'alerte, photos, archivage et restauration
+- Historique du stock : réapprovisionnements, pertes, inventaires et ventes, avec la date et l'auteur
+- Bénéfice du mois, par période et par produit (visible par le gérant seulement)
 - Ventes au comptant ou à crédit, stock mis à jour automatiquement, historique filtrable
 - Clients : fiche, achats du mois, dette, paiements partiels (espèces, MTN MoMo, Airtel Money)
 - Fournisseurs : contacts, horaires d'ouverture, produits fournis, produits à réapprovisionner
 - Tableau de bord et rapports imprimables par période
-- Interface Bootstrap, utilisable sur téléphone, menu à gauche
+- Ticket de vente à imprimer, avec l'adresse et le téléphone de la boutique (`BOUTIQUE_ADRESSE`, `BOUTIQUE_TELEPHONE` dans `.env`)
+- Vente hors ligne : gardée sur l'appareil, envoyée au retour du réseau
+- Palette de couleurs propre à la boutique (`public/css/palette.css`), menu repliable, version téléphone installable
 
 ## Installation
 
@@ -28,7 +32,7 @@ Prérequis : PHP 8.2, Composer, MySQL (XAMPP convient).
    php artisan key:generate
    ```
 3. Dans `.env`, vérifier `DB_DATABASE=boutique`, `DB_USERNAME=root`, `DB_PASSWORD=`
-   puis renseigner `GERANT_PASSWORD` et `VENDEUR_PASSWORD`.
+   puis renseigner `GERANT_PASSWORD` et `VENDEUR_PASSWORD` (8 caractères minimum).
 4. Créer les tables et les données de base :
    ```
    php artisan migrate --seed
@@ -37,7 +41,15 @@ Prérequis : PHP 8.2, Composer, MySQL (XAMPP convient).
    ```
 5. Lancer : `php artisan serve`, puis ouvrir http://127.0.0.1:8000
 
-Variante : importer `sql/boutique.sql` dans phpMyAdmin à la place de l'étape 4.
+Variante : importer `sql/boutique.sql` dans phpMyAdmin à la place de l'étape 4,
+puis lancer `php artisan comptes:motdepasse`.
+
+## Application mobile (dossier `mobile/`)
+
+Application Android écrite avec Flutter, reliée au site par l'API de `routes/api.php` (jetons Laravel Sanctum) :
+vente, ticket, ventes hors ligne, clients et dettes, chiffres du gérant.
+GitHub Actions fabrique le fichier APK à chaque modification. Installation : voir `MISE_A_JOUR_V2.md`.
+Pour la modifier : installer Flutter 3.50, puis `flutter pub get`, `flutter test` et `flutter run` dans `mobile/`.
 
 ## Comptes de test
 
@@ -45,6 +57,13 @@ Variante : importer `sql/boutique.sql` dans phpMyAdmin à la place de l'étape 4
 |---|---|---|
 | Gérant | gerant@boutique.cg | valeur de `GERANT_PASSWORD` dans `.env` |
 | Vendeur | vendeur@boutique.cg | valeur de `VENDEUR_PASSWORD` dans `.env` |
+
+Mot de passe oublié : changer les deux valeurs dans `.env`, puis lancer `php artisan comptes:motdepasse`.
+
+## Tests automatiques
+
+`php artisan test` vérifie en quelques secondes les ventes, le stock, le bénéfice, les dettes
+et les droits d'accès. Les tests utilisent une base temporaire : les vraies données ne sont pas touchées.
 
 ## Sécurité
 
@@ -56,7 +75,8 @@ transactions pour les ventes et les paiements.
 ## Limites et améliorations prévues
 
 Une seule boutique par compte, une unité de vente par produit, pas de paiement
-Mobile Money automatique, pas de calcul du bénéfice (prix d'achat non enregistré).
+Mobile Money automatique, pas d'annulation d'une vente enregistrée. Le bénéfice utilise le
+dernier prix d'achat connu au moment de la vente ; les pertes de stock n'en sont pas déduites.
 
 ## Répartition du travail
 

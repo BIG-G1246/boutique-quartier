@@ -9,6 +9,7 @@ use App\Http\Controllers\VenteController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FournisseurController;
 use App\Http\Controllers\RapportController;
+use App\Http\Controllers\StockController;
 
 // Page d'accueil publique
 Route::view('/', 'accueil')->name('accueil');
@@ -38,6 +39,10 @@ Route::middleware('auth')->group(function () {
         Route::put('/produits/{produit}', [ProduitController::class, 'update'])->name('produits.update');
         Route::delete('/produits/{produit}', [ProduitController::class, 'archiver'])->name('produits.archiver');
         Route::post('/produits/{produit}/restaurer', [ProduitController::class, 'restaurer'])->name('produits.restaurer');
+        Route::get('/stock', [StockController::class, 'index'])->name('stock.index');
+        Route::get('/produits/{produit}/stock', [StockController::class, 'show'])->name('stock.show');
+        Route::post('/produits/{produit}/stock', [StockController::class, 'store'])->name('stock.store');
+
         Route::resource('fournisseurs', FournisseurController::class)->parameters(['fournisseurs' => 'fournisseur']);
         Route::get('/rapports', [RapportController::class, 'index'])->name('rapports.index');
 
@@ -57,5 +62,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/ventes', [VenteController::class, 'index'])->name('ventes.index');
     Route::get('/ventes/creer', [VenteController::class, 'create'])->name('ventes.create');
     Route::post('/ventes', [VenteController::class, 'store'])->name('ventes.store');
+    Route::view('/ventes/en-attente', 'ventes.attente')->name('ventes.attente');
+    Route::get('/ventes/{vente}/ticket', [VenteController::class, 'ticket'])->name('ventes.ticket');
+    // Sert à savoir si le serveur répond, et à obtenir un jeton de sécurité frais
+    Route::get('/jeton', fn () => response()->json(['jeton' => csrf_token(), 'utilisateur' => auth()->id()])->header('Cache-Control', 'no-store'))->name('jeton');
     Route::get('/ventes/{vente}', [VenteController::class, 'show'])->name('ventes.show');
 });

@@ -1,4 +1,26 @@
-<script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
+@php($v = fn (string $f) => asset($f) . '?v=' . @filemtime(public_path($f)))
+<script src="{{ $v('js/bootstrap.bundle.min.js') }}"></script>
+@php($boutique = [
+    'jeton'       => route('jeton'),
+    'ventes'      => route('ventes.store'),
+    'connexion'   => route('login'),
+    'sw'          => asset('sw.js'),
+    'pages'       => auth()->check() ? [route('ventes.create'), route('ventes.attente'), route('produits.index'), route('clients.index')] : [],
+    'utilisateur' => auth()->id(),
+    'css'         => asset('css/ticket.css'),
+    'nom'         => config('app.name'),
+    'textes'      => [
+        'deconnexion' => __("Des ventes ne sont pas encore envoyées. Elles restent sur cet appareil et partiront à votre prochaine connexion. Se déconnecter ?"),
+        'provisoire'  => __('Ticket provisoire'),
+        'total'       => __('Total'),
+        'credit'      => __('À crédit'),
+    ],
+])
+<script>
+window.BOUTIQUE = @json($boutique);
+</script>
+<script src="{{ $v('js/app.js') }}"></script>
+@if (request()->routeIs('ventes.create')) <script src="{{ $v('js/vente.js') }}"></script> @endif
 <script>
 // Tout formulaire avec data-confirm demande une confirmation avant l'envoi
 document.addEventListener('submit', function (e) {

@@ -1,0 +1,35 @@
+name: boutique_mobile
+description: "Application mobile de la Boutique de quartier"
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.4
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  http: ^1.7.0
+  shared_preferences: ^2.5.6
+  flutter_secure_storage: ^11.2.0
+  printing: ^6.0.0
+  pdf: ^3.14.0
+  cached_network_image: ^4.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/polices/
+  fonts:
+    - family: Onest
+      fonts:
+        - asset: assets/polices/Onest_400Regular.ttf
+        - asset: assets/polices/Onest_600SemiBold.ttf
+          weight: 600
+        - asset: assets/polices/Onest_700Bold.ttf
+          weight: 700

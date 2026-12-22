@@ -13,6 +13,9 @@ return [
     'mimes'    => ':attribute esengeli kozala ya lolenge : :values.',
     'regex'    => ':attribute ezali malamu te.',
     'uploaded' => 'Ekoki kotinda :attribute te.',
+    'after'         => ':attribute esengeli kozala nsima ya :date.',
+    'date_format'   => ':attribute ezali malamu te.',
+    'required_with' => 'Esengeli kotya :attribute ntango :values etyami.',
     'min' => [
         'numeric' => ':attribute esengeli kozala ata :min.',
         'string'  => ':attribute esengeli kozala na bilembo :min ata moke.',
@@ -30,11 +33,9 @@ return [
         'client_id' => 'mosombi', 'type_paiement' => 'lolenge ya botɛki',
         'lignes' => 'biloko', 'lignes.*.produit_id' => 'eloko', 'lignes.*.quantite' => 'motango',
         'montant' => 'motango ya mbongo', 'mode_paiement' => 'ndenge ya kofuta',
-        'after'         => ':attribute esengeli kozala nsima ya :date.',
-        'date_format'   => ':attribute ezali malamu te.',
-        'required_with' => 'Esengeli kotya :attribute ntango :values etyami.',
         'contact' => 'moto ya kosolola', 'adresse' => 'esika', 'heure_ouverture' => 'ngonga ya kofungola',
         'heure_fermeture' => 'ngonga ya kozibela', 'jours' => 'mikolo ya kofungola', 'jours.*' => 'mokolo',
-        'notes' => 'makambo mosusu', 'fournisseur_id' => 'mopesi',
+        'notes' => 'makambo mosusu', 'prix_achat' => 'ntalo ya kosomba', 'quantite' => 'motango', 'note' => 'likanisi', 'type' => 'lolenge',
+        'fournisseur_id' => 'mopesi',
     ],
 ];

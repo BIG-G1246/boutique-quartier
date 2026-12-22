@@ -5,12 +5,12 @@
 @section('contenu')
 @php($fcfa = fn ($n) => number_format($n, 0, ',', ' ') . ' FCFA')
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <h1 class="h3 mb-0">{{ __('Historique des ventes') }}</h1>
-    <a class="btn btn-primary" href="{{ route('ventes.create') }}"><i class="bi bi-cart-plus me-1"></i>{{ __('Nouvelle vente') }}</a>
+    <a class="btn btn-vendre" href="{{ route('ventes.create') }}"><i class="bi bi-cart-plus me-1"></i>{{ __('Nouvelle vente') }}</a>
 </div>
 
-<form method="GET" action="{{ route('ventes.index') }}" class="carte p-3 mb-3">
+<form method="GET" action="{{ route('ventes.index') }}" class="carte p-3 mb-4">
     <div class="row g-2 align-items-end">
         <div class="col-6 col-md-2">
             <label class="form-label small mb-1" for="du">{{ __('Du') }}</label>
@@ -46,13 +46,13 @@
 
 <div class="row g-3 mb-3">
     <div class="col-md-4">
-        <div class="carte p-3"><div class="text-muted small text-uppercase">{{ __('Nombre de ventes') }}</div><div class="fs-4 fw-bold">{{ $totaux->nb }}</div></div>
+        <div class="carte p-3"><div class="text-muted small">{{ __('Nombre de ventes') }}</div><div class="fs-4 fw-bold">{{ $totaux->nb }}</div></div>
     </div>
     <div class="col-md-4">
-        <div class="carte p-3"><div class="text-muted small text-uppercase">{{ __('Total des ventes') }}</div><div class="fs-4 fw-bold">{{ $fcfa($totaux->somme) }}</div></div>
+        <div class="carte p-3"><div class="text-muted small">{{ __('Total des ventes') }}</div><div class="fs-4 fw-bold">{{ $fcfa($totaux->somme) }}</div></div>
     </div>
     <div class="col-md-4">
-        <div class="carte p-3"><div class="text-muted small text-uppercase">{{ __('Dont à crédit') }}</div><div class="fs-4 fw-bold text-warning">{{ $fcfa($totaux->credit) }}</div></div>
+        <div class="carte p-3"><div class="text-muted small">{{ __('Dont à crédit') }}</div><div class="fs-4 fw-bold text-warning">{{ $fcfa($totaux->credit) }}</div></div>
     </div>
 </div>
 

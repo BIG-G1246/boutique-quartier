@@ -12,7 +12,7 @@ class ClientController extends Controller
 {
     public function index(Request $request)
     {
-        $recherche = trim((string) $request->query('q', ''));
+        $recherche = is_string($request->query('q')) ? trim($request->query('q')) : '';
 
         $clients = Client::query()
             ->withSum(['ventes as credits' => fn ($q) => $q->where('type_paiement', 'credit')], 'total')
@@ -40,6 +40,10 @@ class ClientController extends Controller
         $donnees['photo'] = $this->enregistrerPhoto($request);
 
         $client = Client::create($donnees);
+
+        if ($request->expectsJson()) {
+            return response()->json(['id' => $client->id, 'nom' => $client->nom, 'telephone' => $client->telephone, 'dette' => 0], 201);
+        }
 
         // Venu du formulaire de vente : on y retourne avec le client choisi
         if ($request->input('retour') === 'vente') {

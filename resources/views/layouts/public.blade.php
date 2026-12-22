@@ -25,9 +25,9 @@
             <div class="d-flex align-items-center gap-3 mt-3 mt-lg-0">
                 @include('partials.langue')
                 @auth
-                    <a class="btn btn-primary btn-sm px-3" href="{{ $entree }}">{{ __("Ouvrir l'application") }}</a>
+                    <a class="btn btn-vendre btn-sm px-3" href="{{ $entree }}">{{ __("Ouvrir l'application") }}</a>
                 @else
-                    <a class="btn btn-primary btn-sm px-3" href="{{ route('login') }}">{{ __('Connexion') }}</a>
+                    <a class="btn btn-vendre btn-sm px-3" href="{{ route('login') }}">{{ __('Connexion') }}</a>
                 @endauth
             </div>
         </div>
@@ -42,10 +42,9 @@
 </main>
 
 <footer class="pied-public">
-    <div class="bande-drapeau"></div>
     <div class="container py-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <span class="d-flex align-items-center gap-2">@include('partials.logo', ['taille' => 28]) {{ config('app.name') }}</span>
-        <span class="small">{{ __('Fait au Congo-Brazzaville') }} · © {{ date('Y') }}</span>
+        <span class="small">{{ __('Fait au Congo-Brazzaville') }}, {{ date('Y') }}</span>
     </div>
 </footer>
 

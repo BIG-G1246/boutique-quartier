@@ -13,7 +13,7 @@ class RapportController extends Controller
 {
     public function index(Request $request)
     {
-        $date = fn ($v) => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $v) && strtotime($v) ? $v : null;
+        $date = fn ($v) => is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) && strtotime($v) ? $v : null;
         $du = $date($request->query('du')) ?? now()->startOfMonth()->toDateString();
         $au = $date($request->query('au')) ?? now()->toDateString();
         if ($du > $au) {
@@ -40,7 +40,12 @@ class RapportController extends Controller
             ->groupBy('produits.id', 'produits.nom')
             ->orderByDesc('qte_vendue')
             ->limit(10)
-            ->get(['produits.nom', DB::raw('SUM(ligne_ventes.quantite) as qte_vendue'), DB::raw('SUM(ligne_ventes.prix_unitaire * ligne_ventes.quantite) as montant')]);
+            ->get(['produits.nom', DB::raw('SUM(ligne_ventes.quantite) as qte_vendue'), DB::raw('SUM(ligne_ventes.prix_unitaire * ligne_ventes.quantite) as montant'),
+                DB::raw(LigneVente::SQL_BENEFICE . ' as benefice'), DB::raw(LigneVente::SQL_VENTES_SANS_COUT . ' as sans_cout')]);
+
+        $benefice = $lignes()
+            ->selectRaw(LigneVente::SQL_BENEFICE . ' as benefice, ' . LigneVente::SQL_VENTES_SANS_COUT . ' as sans_cout')
+            ->first();
 
         $parCategorie = $lignes()
             ->groupBy('produits.categorie')
@@ -58,6 +63,8 @@ class RapportController extends Controller
             'du'              => $du,
             'au'              => $au,
             'resume'          => $resume,
+            'benefice'        => (int) $benefice->benefice,
+            'sansCout'        => (int) $benefice->sans_cout,
             'encaisse'        => $encaisse,
             'totalEncaisse'   => $resume->comptant + $encaisse->sum(),
             'dettes'          => (int) (Vente::where('type_paiement', 'credit')->sum('total') - Paiement::sum('montant')),

@@ -3,7 +3,7 @@
 @section('titre', $produit->exists ? __('Modifier un produit') : __('Ajouter un produit'))
 
 @section('contenu')
-<h1 class="h3 mb-3">{{ $produit->exists ? __('Modifier un produit') : __('Ajouter un produit') }}</h1>
+<h1 class="h3 mb-4">{{ $produit->exists ? __('Modifier un produit') : __('Ajouter un produit') }}</h1>
 
 <form method="POST"
       action="{{ $produit->exists ? route('produits.update', $produit) : route('produits.store') }}"
@@ -30,6 +30,21 @@
     </div>
 
     <div class="col-md-6">
+        <label for="prix_achat" class="form-label">{{ __("Prix d'achat (FCFA)") }} <span class="text-muted small">{{ __('(facultatif)') }}</span></label>
+        <input type="number" id="prix_achat" name="prix_achat" min="0" step="1"
+               value="{{ old('prix_achat', $produit->prix_achat) }}"
+               class="form-control @error('prix_achat') is-invalid @enderror">
+        <div class="form-text">{{ __('Ce que vous payez au fournisseur pour une unité. Il sert à calculer le bénéfice.') }}</div>
+        @error('prix_achat') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        @if (($ventesSansCout ?? 0) > 0)
+            <div class="form-check mt-2">
+                <input type="checkbox" class="form-check-input" id="completer_ventes" name="completer_ventes" value="1" @checked(old('completer_ventes'))>
+                <label class="form-check-label small" for="completer_ventes">{{ __("Compléter aussi les anciennes ventes sans prix d'achat (:count)", ['count' => $ventesSansCout]) }}</label>
+            </div>
+        @endif
+    </div>
+
+    <div class="col-md-6">
         <label for="prix_vente" class="form-label">{{ __('Prix de vente (FCFA)') }}</label>
         <input type="number" id="prix_vente" name="prix_vente" min="0" step="1"
                value="{{ old('prix_vente', $produit->prix_vente) }}"
@@ -37,6 +52,13 @@
         @error('prix_vente') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 
+    @if ($produit->exists)
+    <div class="col-md-6">
+        <div class="form-label">{{ __('Quantité en stock') }}</div>
+        <div class="form-control-plaintext fw-semibold py-0">{{ $produit->stock }}</div>
+        <div class="form-text">{{ __('Pour changer le stock, utilisez') }} <a href="{{ route('stock.show', $produit) }}">{{ __('la page Stock') }}</a>.</div>
+    </div>
+    @else
     <div class="col-md-6">
         <label for="stock" class="form-label">{{ __('Quantité en stock') }}</label>
         <input type="number" id="stock" name="stock" min="0" step="1"
@@ -44,6 +66,7 @@
                class="form-control @error('stock') is-invalid @enderror" required>
         @error('stock') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
+    @endif
 
     <div class="col-md-6">
         <label for="seuil_alerte" class="form-label">{{ __("Seuil d'alerte") }}</label>

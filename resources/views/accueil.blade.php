@@ -10,170 +10,132 @@
     $libelleEntree = auth()->check() ? __("Ouvrir l'application") : __('Se connecter');
 @endphp
 
-{{-- Haut de page --}}
-<section class="hero-nuit">
-    <div class="container position-relative py-5">
+{{-- Haut de page : le ticket sort de l'imprimante --}}
+<section class="vitrine">
+    {{-- x, y : place ; t : taille ; dx, dy : mouvement ; depart : le moment où le cercle apparaît --}}
+    <div class="cercles" aria-hidden="true">
+        <span style="--x: 88%; --y: -12%; --t: clamp(170px, 24vw, 340px); --dx: -70px; --dy: 60px; --depart: .5s; --duree: 11s; --fond: var(--nuit-600); --o: .38"></span>
+        <span style="--x: -7%; --y: 66%; --t: clamp(150px, 20vw, 290px); --dx: 80px; --dy: -50px; --depart: 1s; --duree: 13s; --c: var(--nuit-300); --trait: 2px; --o: .5"></span>
+        <span class="onde" style="--x: 53%; --y: 9%; --t: 26px; --dx: 60px; --dy: 40px; --depart: 2s; --duree: 8s; --c: var(--azur-vif); --fond: var(--azur-vif)"></span>
+        <span style="--x: 47%; --y: 80%; --t: clamp(70px, 8vw, 116px); --dx: 60px; --dy: -46px; --depart: 2.5s; --duree: 9s; --c: var(--azur-vif); --trait: 3px; --o: .75"></span>
+        <span class="onde" style="--x: 93%; --y: 72%; --t: 18px; --dx: -50px; --dy: -60px; --depart: 3s; --duree: 7s; --c: var(--nuit-100); --fond: var(--nuit-100)"></span>
+        <span style="--x: 24%; --y: 5%; --t: 44px; --dx: -70px; --dy: 24px; --depart: 4s; --duree: 10s; --fond: var(--nuit-600); --o: .7"></span>
+    </div>
+    <div class="container py-5">
         <div class="row align-items-center g-5 py-lg-4">
-            <div class="col-lg-7 text-center text-lg-start">
-                <span class="pastille"><span class="point"></span>{{ __('Pour les boutiques de quartier du Congo-Brazzaville') }}</span>
-                <h1 class="display-4 fw-bold mt-4">
-                    {{ __('Gérez votre stock, vos ventes et vos crédits') }}
-                    <span class="accent">{{ __('en toute simplicité.') }}</span>
-                </h1>
-                <p class="lead text-white-50 mt-3">
-                    {{ __("Remplacez le cahier par une application simple : le stock baisse tout seul à chaque vente, les dettes de vos clients sont suivies, et vous voyez votre situation d'un coup d'œil.") }}
-                </p>
-                <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-lg-start mt-4">
-                    <a class="btn btn-primary btn-lg px-4" href="{{ $entree }}">{{ $libelleEntree }}</a>
-                    <a class="btn btn-outline-light btn-lg px-4" href="#fonctions">{{ __('Découvrir les fonctions') }}</a>
-                </div>
-                <div class="d-flex flex-wrap gap-3 mt-4 justify-content-center justify-content-lg-start small text-white-50">
-                    <span><i class="bi bi-check-circle-fill text-success me-1"></i>{{ __('Prix en FCFA') }}</span>
-                    <span><i class="bi bi-check-circle-fill text-success me-1"></i>{{ __('Utilisable sur téléphone') }}</span>
-                    <span><i class="bi bi-check-circle-fill text-success me-1"></i>{{ __('Français et Lingála') }}</span>
+            <div class="col-lg-7">
+                <h1>{{ __('Gérez votre stock, vos ventes et vos crédits') }} {{ __('en toute simplicité.') }}</h1>
+                <p class="lead mt-4">{{ __("Remplacez le cahier par une application simple : le stock baisse tout seul à chaque vente, les dettes de vos clients sont suivies, et vous voyez votre situation d'un coup d'œil.") }}</p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a class="btn btn-vendre btn-lg" href="{{ $entree }}">{{ $libelleEntree }}</a>
+                    <a class="btn btn-clair btn-lg" href="#fonctions">{{ __('Découvrir les fonctions') }}</a>
                 </div>
             </div>
-
             <div class="col-lg-5">
-                <div class="apercu">
-                    <div class="apercu-barre"><span></span><span></span><span></span></div>
-                    <div class="p-3">
-                        <div class="row g-2 mb-3">
-                            <div class="col-6"><div class="mini"><div class="small text-muted">{{ __('Ventes du jour') }}</div><div class="fw-bold">45 000 FCFA</div></div></div>
-                            <div class="col-6"><div class="mini"><div class="small text-muted">{{ __('Dettes à recouvrer') }}</div><div class="fw-bold text-danger">12 500 FCFA</div></div></div>
+                <div class="imprimante" role="img" aria-label="{{ __('Exemple de ticket de vente') }}">
+                    <div class="fente"></div>
+                    <div class="sortie">
+                        <div class="papier">
+                            <div class="text-center mb-3">
+                                <img src="{{ asset('img/logo.png') }}" alt="" width="104" height="104">
+                                <div class="small text-muted">{{ __('Exemple de ticket') }}</div>
+                            </div>
+                            @foreach ([['2 × Riz 1 kg', '2 000'], ['1 × Huile 1 L', '1 800'], ['4 × Pain', '300']] as [$nom, $prix])
+                                <div class="rang"><span>{{ $nom }}</span><span>{{ $prix }}</span></div>
+                            @endforeach
+                            <div class="rang total"><span>{{ __('Total') }}</span><span>4 100 FCFA</span></div>
+                            <div class="text-center mt-3">{{ __('Merci et à bientôt !') }}</div>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center border-bottom py-2">
-                            <span>Farine 1 kg</span><span class="badge text-bg-danger">{{ __('Stock bas') }}</span>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center border-bottom py-2">
-                            <span>Riz 1 kg</span><span class="badge text-bg-success">{{ __('En stock') }}</span>
-                        </div>
-                        <div class="progress mt-3" style="height:10px"><div class="progress-bar" style="width:70%"></div></div>
-                        <div class="progress mt-2" style="height:10px"><div class="progress-bar bg-success" style="width:45%"></div></div>
                     </div>
-                    <div class="apercu-note">{{ __("Aperçu (données d'exemple)") }}</div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="bande-drapeau"></div>
 </section>
 
-{{-- Pourquoi --}}
-<section class="py-5">
-    <div class="container">
-        <h2 class="text-center fw-bold mb-4">{{ __('Fini le cahier, place à la clarté') }}</h2>
-        <div class="row g-3">
-            <div class="col-md-4"><div class="carte p-4 h-100 text-center">
-                <div class="fonction-icone"><i class="bi bi-journal-check"></i></div>
-                <h3 class="h5">{{ __("Plus d'oublis") }}</h3>
-                <p class="text-muted mb-0">{{ __('Chaque vente et chaque dette est enregistrée avec sa date.') }}</p>
-            </div></div>
-            <div class="col-md-4"><div class="carte p-4 h-100 text-center">
-                <div class="fonction-icone"><i class="bi bi-bell"></i></div>
-                <h3 class="h5">{{ __('Plus de rupture surprise') }}</h3>
-                <p class="text-muted mb-0">{{ __('Une alerte vous prévient quand un produit est bientôt épuisé.') }}</p>
-            </div></div>
-            <div class="col-md-4"><div class="carte p-4 h-100 text-center">
-                <div class="fonction-icone"><i class="bi bi-chat-square-heart"></i></div>
-                <h3 class="h5">{{ __('Plus de disputes sur les dettes') }}</h3>
-                <p class="text-muted mb-0">{{ __('Vous voyez ce que chaque client doit, paiement après paiement.') }}</p>
-            </div></div>
-        </div>
+{{-- L'étagère --}}
+<div class="etagere" aria-hidden="true">
+    <div class="defile">
+        @foreach ([1, 2] as $tour)
+            @foreach ([['riz-1-kg', 'Riz 1 kg', '1 000'], ['huile-1-l', 'Huile 1 L', '1 800'], ['pain', 'Pain', '75'], ['boisson-gazeuse-50-cl', 'Boisson', '500'], ['sucre-1-kg', 'Sucre 1 kg', '1 200'],
+                ['sardines-125-g', 'Sardines', '400'], ['savon-de-menage', 'Savon', '300'], ['cahier-100-pages', 'Cahier', '500'], ['biscuits', 'Biscuits', '100'], ['eau-minerale-15-l', 'Eau 1,5 L', '500']] as [$photo, $nom, $prix])
+                <figure><img src="{{ asset("img/accueil/{$photo}.jpg") }}" alt="" width="168" height="168"><figcaption><span>{{ $nom }}</span><span>{{ $prix }} F</span></figcaption></figure>
+            @endforeach
+        @endforeach
     </div>
-</section>
+</div>
 
 {{-- Fonctions --}}
-<section id="fonctions" class="py-5 bg-white">
+<section id="fonctions" class="partie">
     <div class="container">
-        <h2 class="text-center fw-bold">{{ __('Tout pour piloter votre boutique') }}</h2>
-        <p class="text-center text-muted mb-4">{{ __('Des outils simples, pensés pour le commerce de quartier.') }}</p>
-        <div class="row g-3">
-            @foreach ([
-                ['bi-box-seam', 'Gestion du stock', 'Quantités à jour, seuil d\'alerte par produit, catégories et photos.'],
-                ['bi-lightning-charge', 'Vente rapide', 'Plusieurs produits par vente, total en direct, comptant ou à crédit.'],
-                ['bi-cash-coin', 'Crédits et dettes', 'Dette de chaque client, paiements partiels en espèces, MTN MoMo ou Airtel Money.'],
-                ['bi-person-vcard', 'Fiche client', 'Photo, téléphone, achats du mois, dette et historique complet.'],
-                ['bi-truck', 'Fournisseurs', 'Contacts, horaires d\'ouverture et produits fournis, au même endroit.'],
-                ['bi-graph-up-arrow', 'Rapports et statistiques', 'Chiffre d\'affaires par période, produits les plus vendus, ventes par catégorie.'],
-                ['bi-translate', 'Deux langues', 'Toute l\'application en français ou en lingala, d\'un simple clic.'],
-                ['bi-shield-lock', 'Accès sécurisé', 'Connexion obligatoire, rôles gérant et vendeur, mots de passe protégés.'],
-            ] as [$icone, $titre, $texte])
-                <div class="col-sm-6 col-lg-3">
-                    <div class="carte p-4 h-100">
-                        <div class="fonction-icone"><i class="bi {{ $icone }}"></i></div>
-                        <h3 class="h6 fw-bold">{{ __($titre) }}</h3>
-                        <p class="text-muted small mb-0">{{ __($texte) }}</p>
-                    </div>
+        <div class="row g-5">
+            <div class="col-lg-4">
+                <h2 class="sticky-lg-top" style="top: 110px; z-index: 0">{{ __('Fini le cahier, place à la clarté') }}</h2>
+            </div>
+            <div class="col-lg-8">
+                <div class="row gx-5">
+                    @foreach ([
+                        ['bi-box-seam', 'Gestion du stock', 'Quantités à jour, historique des entrées et sorties, alerte quand un produit est bientôt épuisé.'],
+                        ['bi-cart-plus', 'Vente rapide', 'Touchez les produits, le total se calcule tout seul, comptant ou à crédit.'],
+                        ['bi-receipt', 'Ticket de vente', 'Un ticket à imprimer après chaque vente, avec le nom de votre boutique.'],
+                        ['bi-cash-coin', 'Crédits et dettes', 'Dette de chaque client, paiements partiels en espèces, MTN MoMo ou Airtel Money.'],
+                        ['bi-graph-up', 'Bénéfice et rapports', 'Ce que vous gagnez vraiment, par mois et par produit.'],
+                        ['bi-wifi-off', 'Marche sans Internet', 'La vente continue pendant une coupure, puis part toute seule au retour du réseau.'],
+                        ['bi-truck', 'Fournisseurs', "Contacts, horaires d'ouverture et produits fournis, au même endroit."],
+                        ['bi-translate', 'Deux langues', "Toute l'application en français ou en lingala, d'un simple clic."],
+                    ] as [$icone, $titre, $texte])
+                        <div class="col-md-6"><div class="atout apparait">
+                            <i class="bi {{ $icone }}"></i>
+                            <div><h3>{{ __($titre) }}</h3><p class="text-muted mb-0">{{ __($texte) }}</p></div>
+                        </div></div>
+                    @endforeach
                 </div>
-            @endforeach
+            </div>
         </div>
     </div>
 </section>
 
 {{-- Comment ça marche --}}
-<section id="fonctionnement" class="py-5">
+<section id="fonctionnement" class="partie bg-white">
     <div class="container">
-        <h2 class="text-center fw-bold mb-4">{{ __('Comment ça marche') }}</h2>
-        <div class="row g-3">
+        <h2 class="mb-5">{{ __('Comment ça marche') }}</h2>
+        <div class="row g-4">
             @foreach ([
                 ['Enregistrez vos produits', 'Ajoutez nom, prix, quantité et photo.'],
                 ['Vendez', 'Choisissez les produits, comptant ou crédit.'],
                 ['Suivez les dettes', 'Encaissez les paiements au fur et à mesure.'],
                 ['Consultez vos rapports', "Voyez vos ventes et vos stocks en un coup d'œil."],
             ] as $i => [$titre, $texte])
-                <div class="col-sm-6 col-lg-3 text-center">
+                <div class="col-sm-6 col-lg-3 apparait">
                     <div class="etape-numero">{{ $i + 1 }}</div>
-                    <h3 class="h6 fw-bold">{{ __($titre) }}</h3>
-                    <p class="text-muted small">{{ __($texte) }}</p>
+                    <h3 class="h5 fw-bold">{{ __($titre) }}</h3>
+                    <p class="text-muted">{{ __($texte) }}</p>
                 </div>
             @endforeach
         </div>
     </div>
 </section>
 
-{{-- Photos --}}
-<section class="py-5 bg-white">
-    <div class="container">
-        <h2 class="text-center fw-bold mb-4">{{ __('Pensé pour les boutiques de quartier') }}</h2>
-        <div class="row g-3">
-            <div class="col-md-4">@include('partials.photo', ['fichier' => 'boutique.jpg', 'alt' => __('La boutique'), 'icone' => 'bi-shop'])<div class="text-center text-muted mt-2">{{ __('La boutique') }}</div></div>
-            <div class="col-md-4">@include('partials.photo', ['fichier' => 'stock.jpg', 'alt' => __('Le stock'), 'icone' => 'bi-boxes'])<div class="text-center text-muted mt-2">{{ __('Le stock') }}</div></div>
-            <div class="col-md-4">@include('partials.photo', ['fichier' => 'caisse.jpg', 'alt' => __('La caisse'), 'icone' => 'bi-cash-stack'])<div class="text-center text-muted mt-2">{{ __('La caisse') }}</div></div>
-        </div>
-    </div>
-</section>
-
 {{-- Profils et bon à savoir --}}
-<section class="py-5">
+<section class="partie">
     <div class="container">
-        <div class="row g-4">
-            <div class="col-lg-6">
-                <h2 class="h4 fw-bold mb-3">{{ __('Deux profils, des droits clairs') }}</h2>
-                <div class="carte p-4 mb-3">
-                    <h3 class="h6 fw-bold"><i class="bi bi-person-gear text-primary me-2"></i>{{ __('Gérant') }}</h3>
-                    <p class="text-muted mb-0">{{ __('Accès complet : produits, prix, fournisseurs, rapports et statistiques.') }}</p>
-                </div>
-                <div class="carte p-4">
-                    <h3 class="h6 fw-bold"><i class="bi bi-person-check text-success me-2"></i>{{ __('Vendeur') }}</h3>
-                    <p class="text-muted mb-0">{{ __('Enregistre les ventes et les paiements, consulte le stock et les clients.') }}</p>
-                </div>
+        <div class="row g-5">
+            <div class="col-lg-6 apparait">
+                <h2 class="mb-4">{{ __('Deux profils, des droits clairs') }}</h2>
+                <div class="atout"><i class="bi bi-person-gear"></i><div><h3>{{ __('Gérant') }}</h3><p class="text-muted mb-0">{{ __('Accès complet : produits, prix, fournisseurs, rapports et statistiques.') }}</p></div></div>
+                <div class="atout"><i class="bi bi-person-check"></i><div><h3>{{ __('Vendeur') }}</h3><p class="text-muted mb-0">{{ __('Enregistre les ventes et les paiements, consulte le stock et les clients.') }}</p></div></div>
             </div>
-            <div class="col-lg-6">
-                <h2 class="h4 fw-bold mb-3">{{ __('Bon à savoir') }}</h2>
-                <div class="carte p-4">
-                    @foreach ([
-                        'Tous les prix sont en FCFA.',
-                        'Le stock ne peut jamais devenir négatif.',
-                        'Un paiement ne peut pas dépasser la dette du client.',
-                        'Un produit déjà vendu est archivé, jamais effacé.',
-                        'Chaque vente garde le prix du jour où elle a été faite.',
-                    ] as $point)
-                        <div class="d-flex gap-2 py-2 {{ ! $loop->last ? 'border-bottom' : '' }}">
-                            <i class="bi bi-check-circle-fill text-success"></i><span>{{ __($point) }}</span>
-                        </div>
-                    @endforeach
-                </div>
+            <div class="col-lg-6 apparait">
+                <h2 class="mb-4">{{ __('Bon à savoir') }}</h2>
+                @foreach ([
+                    'Tous les prix sont en FCFA.',
+                    'Le stock ne peut jamais devenir négatif.',
+                    'Un paiement ne peut pas dépasser la dette du client.',
+                    'Un produit déjà vendu est archivé, jamais effacé.',
+                    'Chaque vente garde le prix du jour où elle a été faite.',
+                ] as $point)
+                    <div class="ligne-liste justify-content-start"><i class="bi bi-check-lg text-success"></i><span>{{ __($point) }}</span></div>
+                @endforeach
             </div>
         </div>
     </div>
@@ -182,9 +144,9 @@
 {{-- Appel final --}}
 <section class="pb-5">
     <div class="container">
-        <div class="bloc-cta text-center p-5">
-            <h2 class="fw-bold">{{ __('Prêt à remplacer le cahier ?') }}</h2>
-            <a class="btn btn-light btn-lg px-4 mt-3" href="{{ $entree }}">{{ $libelleEntree }}</a>
+        <div class="bloc-cta d-flex flex-wrap justify-content-between align-items-center gap-4 apparait">
+            <h2 class="mb-0 fw-bold">{{ __('Prêt à remplacer le cahier ?') }}</h2>
+            <a class="btn btn-vendre btn-lg" href="{{ $entree }}">{{ $libelleEntree }}</a>
         </div>
     </div>
 </section>

@@ -18,7 +18,7 @@
         </div>
     </div>
     <hr>
-    <div class="row g-3">
+    <div class="row g-4">
         <div class="col-md-4">
             <div class="text-muted small">{{ __('Contact') }}</div>
             <div class="fw-semibold">{{ $fournisseur->contact ?? '—' }}</div>
@@ -50,10 +50,10 @@
     </div>
 </div>
 
-<div class="row g-3">
+<div class="row g-4">
     <div class="col-lg-7">
         <div class="carte p-3 h-100">
-            <h2 class="h6 text-uppercase text-muted px-2 pt-2">{{ __('Produits fournis') }}</h2>
+            <h2 class="h6 text-muted px-2 pt-2">{{ __('Produits fournis') }}</h2>
             <div class="table-responsive">
                 <table class="table align-middle mb-0">
                     <thead><tr><th>{{ __('Produit') }}</th><th class="text-end">{{ __('Prix') }}</th><th class="text-end">{{ __('Stock') }}</th></tr></thead>
@@ -74,9 +74,9 @@
     </div>
     <div class="col-lg-5">
         <div class="carte p-4 h-100">
-            <h2 class="h6 text-uppercase text-muted mb-3">{{ __('À réapprovisionner') }}</h2>
+            <h2 class="h6 text-muted mb-3">{{ __('À réapprovisionner') }}</h2>
             @forelse ($aCommander as $p)
-                <div class="d-flex justify-content-between border-bottom py-2">
+                <div class="ligne-liste">
                     <span>{{ $p->nom }}</span><span class="badge text-bg-danger">{{ $p->stock }} / {{ $p->seuil_alerte }}</span>
                 </div>
             @empty

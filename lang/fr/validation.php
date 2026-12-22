@@ -13,6 +13,9 @@ return [
     'mimes'    => 'Le fichier :attribute doit être de type : :values.',
     'regex'    => 'Le format du champ :attribute est invalide.',
     'uploaded' => "Le fichier :attribute n'a pas pu être envoyé.",
+    'after'         => 'Le champ :attribute doit être postérieur à :date.',
+    'date_format'   => 'Le champ :attribute doit être au format :format.',
+    'required_with' => 'Le champ :attribute est obligatoire quand :values est renseigné.',
     'min' => [
         'numeric' => 'Le champ :attribute doit être au moins :min.',
         'string'  => 'Le champ :attribute doit contenir au moins :min caractères.',
@@ -30,11 +33,9 @@ return [
         'client_id' => 'client', 'type_paiement' => 'type de paiement',
         'lignes' => 'produits', 'lignes.*.produit_id' => 'produit', 'lignes.*.quantite' => 'quantité',
         'montant' => 'montant', 'mode_paiement' => 'mode de paiement',
-        'after'         => 'Le champ :attribute doit être postérieur à :date.',
-        'date_format'   => 'Le champ :attribute doit être au format :format.',
-        'required_with' => 'Le champ :attribute est obligatoire quand :values est renseigné.',
         'contact' => 'contact', 'adresse' => 'adresse', 'heure_ouverture' => "heure d'ouverture",
         'heure_fermeture' => 'heure de fermeture', 'jours' => "jours d'ouverture", 'jours.*' => 'jour',
-        'notes' => 'notes', 'fournisseur_id' => 'fournisseur',
+        'notes' => 'notes', 'prix_achat' => "prix d'achat", 'quantite' => 'quantité', 'note' => 'note', 'type' => 'type',
+        'fournisseur_id' => 'fournisseur',
     ],
 ];
