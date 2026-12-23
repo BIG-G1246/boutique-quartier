@@ -33,12 +33,8 @@ Ne saute pas cette ligne, sinon le site affiche une erreur.
 
 Puis lance l'application : `php artisan serve`. Si l'ancien design reste affiché, appuie sur **Ctrl + F5**.
 
-Ajoute ces deux lignes à la fin de ton fichier `.env`, avec tes informations. Elles s'impriment sur les tickets :
-
-```
-BOUTIQUE_ADRESSE="Avenue de la Paix, Brazzaville"
-BOUTIQUE_TELEPHONE="06 000 00 00"
-```
+Connecte-toi comme gérant, ouvre **Ma boutique** et remplis le nom, l'adresse, le téléphone et les horaires.
+Ils s'affichent sur les tickets et sur la page d'accueil.
 
 ## 4. Remplir les prix d'achat
 
@@ -53,13 +49,20 @@ Tant qu'un prix manque, le rapport affiche « Calcul incomplet ».
 | Pas de bénéfice | Bénéfice du mois, par période, par produit et par vente |
 | Stock modifié à la main, sans trace | Bouton **Stock** : réapprovisionnement, perte ou inventaire, avec historique |
 | Icônes absentes sans Internet | Icônes enregistrées dans le projet |
-| Aucun test | 28 tests automatiques : `php artisan test`, et 7 pour l'application mobile |
+| Aucun test | 41 tests automatiques : `php artisan test`, et 9 pour l'application mobile |
 | Couleurs de Bootstrap mélangées | Palette propre à la boutique, dans `public/css/palette.css` |
 | Menu fixe | Menu qui se replie et se déroule ; barre de navigation en bas sur téléphone |
 | Vente avec des listes déroulantes | On touche les photos des produits, le panier se remplit |
 | Pas de ticket | Ticket à imprimer après chaque vente (papier 80 mm ou A4) |
 | Pas d'application mobile | Application Android faite avec Flutter, reliée à la même base |
 | Vente impossible sans réseau | Vente gardée sur l'appareil, puis envoyée toute seule |
+| Une erreur de vente restait pour toujours | Le gérant annule la vente avec un motif : le stock revient et les chiffres se corrigent |
+| Aucun contrôle de l'argent | **Caisse** : espèces attendues, argent compté, écart, dépenses |
+| Deux comptes fixes, mots de passe dans `.env` | **Équipe** : un compte par personne ; **Mon compte** : chacun change son mot de passe |
+| Informations du ticket dans `.env` | **Ma boutique** : nom, adresse, téléphone, horaires, message |
+| Rappeler une dette de tête | Bouton WhatsApp sur la fiche du client, avec le message déjà écrit |
+| Rapport à imprimer seulement | Ventes de la période dans un fichier pour Excel |
+| Accueil simple | Vraie page d'accueil : aperçu, application du téléphone, questions, contact |
 
 ### Bugs corrigés
 
@@ -69,6 +72,18 @@ Tant qu'un prix manque, le rapport affiche « Calcul incomplet ».
 - Une adresse mal écrite, comme `/produits?q[]=a`, faisait planter la page.
 - `.env.example` ne correspondait pas au guide : une installation neuve ne marchait pas avec MySQL.
 - Des fichiers temporaires et des sessions de connexion étaient publiés sur GitHub.
+
+## La caisse, le soir
+
+1. Ouvre **Caisse**. Écris le fond de caisse : l'argent déjà là le matin.
+2. Ajoute les dépenses payées dans la journée.
+3. Compte l'argent et écris le montant, puis **Clôturer la caisse**. L'application affiche l'écart.
+
+Espèces attendues = fond + ventes en espèces + dettes payées en espèces - remboursements - dépenses en espèces.
+Les ventes à crédit et le Mobile Money ne passent pas par la caisse : ils n'y sont pas comptés.
+
+Deux dépenses sortent de la caisse sans baisser le résultat : **Achat de marchandises**, déjà compté par le prix d'achat,
+et **Retrait du gérant**, qui n'est pas une charge de la boutique.
 
 ## Hors ligne : ce qui marche vraiment
 
@@ -138,6 +153,9 @@ exécutées dans la table `migrations` et ne lance que les nouvelles. C'est pour
 **Prix figé.** À chaque vente, on copie le prix d'achat et le prix de vente du jour dans `ligne_ventes`.
 Si le prix change demain, les anciens bénéfices ne bougent pas.
 Bénéfice = (prix de vente - prix d'achat) x quantité.
+
+**Annulation sans effacement.** Une vente annulée reste dans la table `ventes`, avec la date, la personne et le motif.
+Les calculs l'ignorent. On garde ainsi une preuve : personne ne peut faire disparaître une vente.
 
 **Transaction et verrou.** La vente, la baisse du stock et la ligne d'historique réussissent ensemble
 ou sont toutes annulées. Le verrou (`lockForUpdate`) fait attendre une deuxième vente du même produit.

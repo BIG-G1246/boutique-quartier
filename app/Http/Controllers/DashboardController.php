@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Client;
+use App\Models\Depense;
 use App\Models\LigneVente;
 use App\Models\Paiement;
 use App\Models\Produit;
@@ -15,7 +16,7 @@ class DashboardController extends Controller
     {
         $debutMois = now()->startOfMonth();
 
-        $dettes = (int) (Vente::where('type_paiement', 'credit')->sum('total') - Paiement::sum('montant'));
+        $dettes = (int) (Vente::valides()->where('type_paiement', 'credit')->sum('total') - Paiement::sum('montant'));
 
         $alertes = Produit::where('actif', true)
             ->whereColumn('stock', '<=', 'seuil_alerte')
@@ -24,6 +25,7 @@ class DashboardController extends Controller
 
         $ventesDuMois = fn () => LigneVente::join('ventes', 'ventes.id', '=', 'ligne_ventes.vente_id')
             ->join('produits', 'produits.id', '=', 'ligne_ventes.produit_id')
+            ->whereNull('ventes.annulee_le')
             ->where('ventes.date_vente', '>=', $debutMois);
 
         $plusVendus = $ventesDuMois()
@@ -42,7 +44,7 @@ class DashboardController extends Controller
             ->get(['produits.categorie', DB::raw('SUM(ligne_ventes.prix_unitaire * ligne_ventes.quantite) as montant')]);
 
         // Ventes des 7 derniers jours (les jours sans vente comptent pour 0)
-        $parJour = Vente::where('date_vente', '>=', now()->subDays(6)->startOfDay())
+        $parJour = Vente::valides()->where('date_vente', '>=', now()->subDays(6)->startOfDay())
             ->selectRaw('DATE(date_vente) as jour, SUM(total) as total')
             ->groupBy('jour')
             ->pluck('total', 'jour');
@@ -53,18 +55,19 @@ class DashboardController extends Controller
         });
 
         $endettes = Client::query()
-            ->withSum(['ventes as credits' => fn ($q) => $q->where('type_paiement', 'credit')], 'total')
-            ->withSum('paiements as payes', 'montant')
+            ->withSum('credits as total_credits', 'total')
+            ->withSum('paiements as total_payes', 'montant')
             ->get()
             ->filter(fn ($c) => $c->dette() > 0)
             ->sortByDesc(fn ($c) => $c->dette())
             ->take(5);
 
         return view('dashboard', [
-            'ventesJour'   => Vente::whereDate('date_vente', today())->sum('total'),
-            'nbVentesJour' => Vente::whereDate('date_vente', today())->count(),
-            'ventesMois'   => Vente::where('date_vente', '>=', $debutMois)->sum('total'),
+            'ventesJour'   => Vente::valides()->whereDate('date_vente', today())->sum('total'),
+            'nbVentesJour' => Vente::valides()->whereDate('date_vente', today())->count(),
+            'ventesMois'   => Vente::valides()->where('date_vente', '>=', $debutMois)->sum('total'),
             'benefice'     => (int) $benefice->benefice,
+            'charges'      => (int) Depense::whereDate('jour', '>=', $debutMois)->whereNotIn('categorie', Depense::HORS_RESULTAT)->sum('montant'),
             'sansCout'     => (int) $benefice->sans_cout,
             'dettes'       => $dettes,
             'alertes'      => $alertes,

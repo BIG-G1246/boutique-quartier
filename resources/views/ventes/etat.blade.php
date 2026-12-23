@@ -1,0 +1,1 @@
+<span class="badge {{ $vente->annulee_le ? 'text-bg-danger' : ($vente->type_paiement === 'credit' ? 'text-bg-warning' : 'text-bg-success') }}">{{ $vente->annulee_le ? __('Annulée') : ($vente->type_paiement === 'credit' ? __('À crédit') : __('Comptant')) }}</span>

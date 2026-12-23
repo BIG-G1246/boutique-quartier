@@ -20,7 +20,10 @@
         <h1 class="h3 mb-0">{{ __("Rapport d'activité") }}</h1>
         <div class="text-muted">{{ __('Rapport du :du au :au', ['du' => $debut, 'au' => $fin]) }}</div>
     </div>
-    <button type="button" class="btn btn-outline-primary no-print" onclick="window.print()"><i class="bi bi-printer me-1"></i>{{ __('Imprimer') }}</button>
+    <div class="d-flex flex-wrap gap-2 no-print">
+        <a class="btn btn-outline-primary" href="{{ route('rapports.export', ['du' => $du, 'au' => $au]) }}"><i class="bi bi-file-earmark-spreadsheet me-1"></i>{{ __('Ventes pour Excel') }}</a>
+        <button type="button" class="btn btn-outline-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>{{ __('Imprimer') }}</button>
+    </div>
 </div>
 
 <form method="GET" action="{{ route('rapports.index') }}" class="carte p-3 mb-4 no-print">
@@ -37,7 +40,8 @@
 </form>
 
 <div class="row g-4 mb-4">
-    <div class="col-6 col-xl"><div class="carte p-3 h-100"><div class="text-muted small">{{ __('Nombre de ventes') }}</div><div class="fs-4 fw-bold">{{ $resume->nb }}</div></div></div>
+    <div class="col-6 col-xl"><div class="carte p-3 h-100"><div class="text-muted small">{{ __('Nombre de ventes') }}</div><div class="fs-4 fw-bold">{{ $resume->nb }}</div>
+        @if ($annulees > 0) <a class="small" href="{{ route('ventes.index', ['type' => 'annulee', 'du' => $du, 'au' => $au]) }}">{{ __(':count vente(s) annulée(s)', ['count' => $annulees]) }}</a> @endif</div></div>
     <div class="col-6 col-xl"><div class="carte p-3 h-100"><div class="text-muted small">{{ __('Total des ventes') }}</div><div class="fs-4 fw-bold">{{ $fcfa($resume->total) }}</div>
         <div class="small text-muted">{{ __('Dont comptant') }} : {{ $fcfa($resume->comptant) }}<br>{{ __('Dont à crédit') }} : {{ $fcfa($resume->credit) }}</div></div></div>
     <div class="col-6 col-xl"><div class="carte p-3 h-100"><div class="text-muted small">{{ __('Bénéfice') }}</div><div class="fs-4 fw-bold {{ $benefice < 0 ? 'text-danger' : 'text-success' }}">{{ $fcfa($benefice) }}</div>
@@ -77,6 +81,25 @@
             @empty
                 <p class="text-muted mb-0">{{ __('Aucune donnée sur cette période.') }}</p>
             @endforelse
+        </div>
+    </div>
+</div>
+
+<div class="carte p-4 mb-4">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <h2 class="h6 text-muted mb-3">{{ __('Dépenses de la période') }}</h2>
+            @forelse ($depenses as $cle => $montant)
+                <div class="ligne-liste"><span>{{ __($libellesDepenses[$cle] ?? $cle) }}
+                    @if (in_array($cle, \App\Models\Depense::HORS_RESULTAT, true)) <small class="text-muted">({{ __('pas dans le résultat') }})</small> @endif</span><strong>{{ $fcfa($montant) }}</strong></div>
+            @empty
+                <p class="text-muted mb-0">{{ __('Aucune dépense sur cette période.') }} <a href="{{ route('caisse.index') }}">{{ __('Ajouter une dépense') }}</a></p>
+            @endforelse
+        </div>
+        <div class="col-lg-5">
+            <h2 class="h6 text-muted mb-3">{{ __('Résultat après dépenses') }}</h2>
+            <div class="fs-3 fw-bold {{ $resultat < 0 ? 'text-danger' : 'text-success' }}">{{ $fcfa($resultat) }}</div>
+            <div class="text-muted small">{{ __('Bénéfice :benefice, moins :charges de dépenses.', ['benefice' => $fcfa($benefice), 'charges' => $fcfa($charges)]) }}</div>
         </div>
     </div>
 </div>

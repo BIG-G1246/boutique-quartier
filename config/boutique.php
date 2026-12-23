@@ -5,7 +5,15 @@ return [
     'gerant_password'  => env('GERANT_PASSWORD'),
     'vendeur_password' => env('VENDEUR_PASSWORD'),
 
-    // Imprimés sur le ticket de vente (laisser vide pour ne pas les afficher)
+    // Vrai chez un hébergeur qui reçoit les visites en https, puis les transmet à Laravel en http
+    'derriere_proxy' => (bool) env('DERRIERE_PROXY', false),
+
+    // Imprimés sur le ticket (vide : pas affiché). Le gérant peut les changer dans « Ma boutique ».
     'adresse'   => env('BOUTIQUE_ADRESSE'),
     'telephone' => env('BOUTIQUE_TELEPHONE'),
+    'horaires'  => env('BOUTIQUE_HORAIRES'),
+    'message'   => env('BOUTIQUE_MESSAGE'),
+
+    // Fichier d'installation de l'application Android, proposé sur la page d'accueil
+    'apk' => env('BOUTIQUE_APK', 'https://github.com/BIG-G1246/boutique-quartier/releases/download/application-mobile/Boutique-de-quartier.apk'),
 ];

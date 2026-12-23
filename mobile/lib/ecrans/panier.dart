@@ -28,6 +28,7 @@ class Panier extends StatefulWidget {
 
 class _PanierState extends State<Panier> {
   bool _credit = false, _occupe = false;
+  String _mode = 'especes';
   int? _client;
   String? _erreur;
 
@@ -43,7 +44,7 @@ class _PanierState extends State<Panier> {
       _erreur = null;
     });
     try {
-      final v = await b.vendre(aCredit: _credit ? b.clients.firstWhere((c) => c.id == _client) : null);
+      final v = await b.vendre(aCredit: _credit ? b.clients.firstWhere((c) => c.id == _client) : null, mode: _mode);
       if (mounted) Navigator.pop(context, v);
     } catch (e) {
       await b.actualiser(); // le stock a pu changer
@@ -119,6 +120,16 @@ class _PanierState extends State<Panier> {
                     DropdownMenuItem(value: c.id, child: Text(c.dette > 0 ? '${c.nom} (doit ${fcfa(c.dette)})' : c.nom)),
                 ],
                 onChanged: (id) => setState(() => _client = id),
+              ),
+            ],
+            if (!_credit) ...[
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                initialValue: _mode,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Payé avec'),
+                items: [for (final m in modesPaiement.entries) DropdownMenuItem(value: m.key, child: Text(m.value))],
+                onChanged: (m) => setState(() => _mode = m!),
               ),
             ],
             if (_erreur != null) ...[

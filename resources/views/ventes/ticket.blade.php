@@ -27,13 +27,14 @@
             </tr>
         @endforeach
     </table>
+    @if ($vente->annulee_le) <p class="credit">{{ __('Vente annulée') }}</p> @endif
     <div class="total"><span>{{ __('Total') }}</span><span>{{ $n($vente->total) }} FCFA</span></div>
     @if ($vente->type_paiement === 'credit')
         <p class="credit">{{ __('Vendu à crédit : reste à payer') }}</p>
     @else
-        <p style="margin-top: 3mm">{{ __('Payé comptant') }}</p>
+        <p style="margin-top: 3mm">{{ __('Payé comptant') }} ({{ __($modes[$vente->mode_paiement] ?? 'Espèces') }})</p>
     @endif
-    <footer>{{ __('Merci et à bientôt !') }}</footer>
+    <footer>{{ config('boutique.message') ?: __('Merci et à bientôt !') }}</footer>
 </div>
 </body>
 </html>

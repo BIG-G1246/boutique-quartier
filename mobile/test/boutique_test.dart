@@ -112,6 +112,22 @@ void main() {
     expect(b.stockDe(b.produits.first), 9);
   });
 
+  test('le mode de paiement part avec la vente, même gardée hors ligne', () async {
+    var b = await ouvrir();
+    await b.connecter('boutique', 'awa@boutique.cg', 'x');
+    serveur.reseau = false;
+    b.changer(b.produits.first, 1);
+    final v = await b.vendre(mode: 'mtn_momo');
+    expect(v.paiement, 'Payé comptant (MTN MoMo)');
+
+    b = await ouvrir();
+    await pumpEventQueue();
+    serveur.reseau = true;
+    await b.actualiser();
+    expect(serveur.recues[v.reference]!['mode_paiement'], 'mtn_momo');
+    expect(Vente.json({...v.json(), 'annulee': true}).paiement, 'Vente annulée');
+  });
+
   test('une vente refusée au retour du réseau reste visible avec la raison', () async {
     final b = await ouvrir();
     await b.connecter('boutique', 'awa@boutique.cg', 'x');
@@ -142,6 +158,13 @@ void main() {
     b.changer(b.produits.first, 1);
     b.changer(b.produits.first, 1);
     expect(b.articles, 1);
+  });
+
+  test('adresse de la boutique : https en ligne, http sur le PC', () {
+    expect(adresseComplete(' ma-boutique.alwaysdata.net/ '), 'https://ma-boutique.alwaysdata.net');
+    expect(adresseComplete('192.168.1.20:8000'), 'http://192.168.1.20:8000');
+    expect(adresseComplete('192.168.1.20'), 'http://192.168.1.20');
+    expect(adresseComplete('https://a.cg'), 'https://a.cg');
   });
 
   test('montants, référence et ticket PDF', () async {

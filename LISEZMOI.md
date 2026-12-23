@@ -12,11 +12,16 @@ Auteur : BAZIMBAKANA NDOUNDOU Gervely Dieuveil · Projet de soutenance · IBanT,
 - Produits : catégories, prix d'achat et de vente en FCFA, stock, seuil d'alerte, photos, archivage et restauration
 - Historique du stock : réapprovisionnements, pertes, inventaires et ventes, avec la date et l'auteur
 - Bénéfice du mois, par période et par produit (visible par le gérant seulement)
-- Ventes au comptant ou à crédit, stock mis à jour automatiquement, historique filtrable
+- Ventes au comptant (espèces, MTN MoMo, Airtel Money) ou à crédit, stock mis à jour automatiquement, historique filtrable
+- Annulation d'une vente par le gérant, avec un motif : le stock revient, la vente reste visible
+- Caisse du jour : espèces attendues, argent compté, écart, dépenses, clôtures
+- Équipe : un compte par personne, désactivable ; chacun change son mot de passe
+- « Ma boutique » : nom, adresse, téléphone, horaires et message du ticket
+- Rappel d'une dette par WhatsApp (message déjà écrit, envoyé par l'utilisateur)
 - Clients : fiche, achats du mois, dette, paiements partiels (espèces, MTN MoMo, Airtel Money)
 - Fournisseurs : contacts, horaires d'ouverture, produits fournis, produits à réapprovisionner
-- Tableau de bord et rapports imprimables par période
-- Ticket de vente à imprimer, avec l'adresse et le téléphone de la boutique (`BOUTIQUE_ADRESSE`, `BOUTIQUE_TELEPHONE` dans `.env`)
+- Tableau de bord et rapports par période, à imprimer ou à ouvrir dans Excel (CSV)
+- Ticket de vente à imprimer, avec les informations de « Ma boutique »
 - Vente hors ligne : gardée sur l'appareil, envoyée au retour du réseau
 - Palette de couleurs propre à la boutique (`public/css/palette.css`), menu repliable, version téléphone installable
 
@@ -51,6 +56,10 @@ vente, ticket, ventes hors ligne, clients et dettes, chiffres du gérant.
 GitHub Actions fabrique le fichier APK à chaque modification. Installation : voir `MISE_A_JOUR_V2.md`.
 Pour la modifier : installer Flutter 3.50, puis `flutter pub get`, `flutter test` et `flutter run` dans `mobile/`.
 
+## Mise en ligne
+
+Voir `MISE_EN_LIGNE.md` : un script installe la boutique chez un hébergeur, puis la met à jour.
+
 ## Comptes de test
 
 | Rôle | E-mail | Mot de passe |
@@ -58,7 +67,7 @@ Pour la modifier : installer Flutter 3.50, puis `flutter pub get`, `flutter test
 | Gérant | gerant@boutique.cg | valeur de `GERANT_PASSWORD` dans `.env` |
 | Vendeur | vendeur@boutique.cg | valeur de `VENDEUR_PASSWORD` dans `.env` |
 
-Mot de passe oublié : changer les deux valeurs dans `.env`, puis lancer `php artisan comptes:motdepasse`.
+Mot de passe oublié : le gérant en donne un nouveau dans **Équipe**. Si le gérant a perdu le sien, changer les deux valeurs dans `.env`, puis lancer `php artisan comptes:motdepasse`.
 
 ## Tests automatiques
 
@@ -75,7 +84,7 @@ transactions pour les ventes et les paiements.
 ## Limites et améliorations prévues
 
 Une seule boutique par compte, une unité de vente par produit, pas de paiement
-Mobile Money automatique, pas d'annulation d'une vente enregistrée. Le bénéfice utilise le
+Mobile Money automatique. Une vente à crédit déjà payée en partie ne peut pas être annulée. Le bénéfice utilise le
 dernier prix d'achat connu au moment de la vente ; les pertes de stock n'en sont pas déduites.
 
 ## Répartition du travail

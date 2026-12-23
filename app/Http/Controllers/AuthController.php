@@ -19,7 +19,7 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::attempt($donnees)) {
+        if (Auth::attempt($donnees + ['actif' => true])) {
             $request->session()->regenerate();
             return redirect()->intended(
                 auth()->user()->role === 'gerant' ? route('dashboard') : route('produits.index')

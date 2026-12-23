@@ -93,7 +93,7 @@ class PageTicket extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      Text(v.credit ? 'À crédit : ${v.client}' : 'Payé comptant'),
+                      Text(v.paiement, style: v.annulee ? fort.copyWith(color: Couleurs.piment) : null),
                     ],
                   ),
                 ),

@@ -12,7 +12,10 @@
         <h1 class="h3 mb-1">{{ __('Mbote, :nom', ['nom' => auth()->user()->name]) }}</h1>
         <div class="text-muted">{{ __('Voici votre boutique au :date.', ['date' => now()->format('d/m/Y')]) }}</div>
     </div>
-    <a class="btn btn-outline-primary" href="{{ route('produits.create') }}"><i class="bi bi-plus-lg me-2"></i>{{ __('Ajouter un produit') }}</a>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-primary" href="{{ route('caisse.index') }}"><i class="bi bi-cash-stack me-2"></i>{{ __('Caisse du jour') }}</a>
+        <a class="btn btn-outline-primary" href="{{ route('produits.create') }}"><i class="bi bi-plus-lg me-2"></i>{{ __('Ajouter un produit') }}</a>
+    </div>
 </div>
 
 <div class="row g-4 mb-4">
@@ -35,6 +38,7 @@
             <div class="col-6"><div class="carte chiffre">
                 <div class="text-muted">{{ __('Bénéfice du mois') }}</div>
                 <div class="montant {{ $benefice < 0 ? 'text-danger' : 'text-success' }}">{{ $argent($benefice) }} <small>FCFA</small></div>
+                @if ($charges > 0) <div class="small text-muted">{{ __('Après dépenses : :montant', ['montant' => $fcfa($benefice - $charges)]) }}</div> @endif
                 @if ($sansCout > 0) <div class="small text-warning-emphasis">{{ __("Calcul incomplet : :montant de ventes sans prix d'achat.", ['montant' => $fcfa($sansCout)]) }}</div> @endif
             </div></div>
             <div class="col-6"><div class="carte chiffre">

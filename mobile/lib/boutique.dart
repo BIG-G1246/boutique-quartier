@@ -52,6 +52,8 @@ class Vente {
     required this.lignes,
     required this.total,
     required this.credit,
+    this.mode,
+    this.annulee = false,
     this.client,
     this.clientId,
     required this.vendeur,
@@ -67,6 +69,8 @@ class Vente {
         lignes: [for (final l in j['lignes']) Ligne.json(l)],
         total: j['total'],
         credit: j['credit'],
+        mode: j['mode'],
+        annulee: j['annulee'] ?? false,
         client: j['client'],
         clientId: j['client_id'],
         vendeur: j['vendeur'],
@@ -79,11 +83,19 @@ class Vente {
   final DateTime date;
   final List<Ligne> lignes;
   final int total;
-  final bool credit;
+  final bool credit, annulee;
+  final String? mode; // comment une vente au comptant a été payée
   final String? client;
   final int? clientId, vendeurId;
   final String vendeur;
   String? refus;
+
+  /// La phrase au bas du ticket.
+  String get paiement {
+    if (annulee) return 'Vente annulée';
+    if (credit) return 'À crédit : $client';
+    return 'Payé comptant (${modesPaiement[mode] ?? 'Espèces'})';
+  }
 
   Map<String, dynamic> json() => {
     'id': id,
@@ -92,6 +104,8 @@ class Vente {
     'lignes': [for (final l in lignes) l.json()],
     'total': total,
     'credit': credit,
+    'mode': mode,
+    'annulee': annulee,
     'client': client,
     'client_id': clientId,
     'vendeur': vendeur,
@@ -99,6 +113,9 @@ class Vente {
     'refus': refus,
   };
 }
+
+/// Les façons de payer, les mêmes que sur le site.
+const modesPaiement = {'especes': 'Espèces', 'mtn_momo': 'MTN MoMo', 'airtel_money': 'Airtel Money'};
 
 /// Le serveur a répondu non, avec une explication à montrer.
 class Refus implements Exception {
@@ -127,7 +144,7 @@ class Boutique extends ChangeNotifier {
 
   String serveur = '';
   String nom = 'Boutique de quartier';
-  String? adresse, telephone;
+  String? adresse, telephone, message;
   int? utilisateurId;
   String utilisateur = '';
   bool gerant = false, enLigne = true;
@@ -171,9 +188,7 @@ class Boutique extends ChangeNotifier {
   }
 
   Future<void> connecter(String adresseServeur, String email, String motDePasse) async {
-    var s = adresseServeur.trim().replaceAll(RegExp(r'/+$'), '');
-    if (!s.startsWith('http')) s = 'http://$s';
-    serveur = s;
+    serveur = adresseComplete(adresseServeur);
     final r = await _demander('POST', 'connexion', {'email': email.trim(), 'password': motDePasse});
     _jeton = r['jeton'];
     _lireUtilisateur(r['utilisateur']);
@@ -217,6 +232,7 @@ class Boutique extends ChangeNotifier {
     nom = j['nom'];
     adresse = j['adresse'];
     telephone = j['telephone'];
+    message = j['message'];
     produits = [for (final p in j['produits']) Produit(p)];
     clients = [for (final c in j['clients']) Client(c)];
     chiffres = j['chiffres'];
@@ -300,6 +316,7 @@ class Boutique extends ChangeNotifier {
       'reference': v.reference,
       'faite_le': v.date.toUtc().toIso8601String(),
       'type_paiement': v.credit ? 'credit' : 'comptant',
+      if (!v.credit) 'mode_paiement': v.mode ?? 'especes',
       'client_id': v.clientId,
       'lignes': [
         for (final l in v.lignes) {'produit_id': l.produitId, 'quantite': l.quantite},
@@ -342,13 +359,14 @@ class Boutique extends ChangeNotifier {
   int get articles => panier.values.fold(0, (s, q) => s + q);
 
   /// Enregistre la vente sur le téléphone d'abord, puis l'envoie. Sans réseau, elle partira plus tard.
-  Future<Vente> vendre({Client? aCredit}) async {
+  Future<Vente> vendre({Client? aCredit, String mode = 'especes'}) async {
     final v = Vente(
       reference: nouvelleReference(),
       date: DateTime.now(),
       lignes: [for (final (p, q) in contenu) Ligne(p.nom, q, p.prix, produitId: p.id)],
       total: total,
       credit: aCredit != null,
+      mode: aCredit == null ? mode : null,
       client: aCredit?.nom,
       clientId: aCredit?.id,
       vendeur: utilisateur,
@@ -402,6 +420,14 @@ class Boutique extends ChangeNotifier {
     await _demander('POST', 'clients/${c.id}/paiements', {'montant': montant, 'mode_paiement': mode});
     await actualiser();
   }
+}
+
+/// « ma-boutique.alwaysdata.net » est en ligne, donc en https. « 192.168.1.20:8000 » est le PC, en http.
+String adresseComplete(String saisie) {
+  final s = saisie.trim().replaceAll(RegExp(r'/+$'), '');
+  if (RegExp(r'^https?://', caseSensitive: false).hasMatch(s)) return s;
+  final surPlace = s.contains(':') || !s.contains('.') || RegExp(r'^[\d.]+$').hasMatch(s);
+  return '${surPlace ? 'http' : 'https'}://$s';
 }
 
 /// Un numéro unique par vente (UUID v4) : si elle est envoyée deux fois, le serveur la reconnaît.

@@ -87,7 +87,7 @@ class _ConnexionState extends State<Connexion> {
                           autocorrect: false,
                           decoration: const InputDecoration(
                             labelText: 'Adresse de la boutique',
-                            hintText: '192.168.1.20:8000',
+                            hintText: 'ma-boutique.alwaysdata.net',
                           ),
                         ),
                         const SizedBox(height: 16),

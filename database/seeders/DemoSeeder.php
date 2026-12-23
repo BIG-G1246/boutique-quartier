@@ -95,6 +95,7 @@ class DemoSeeder extends Seeder
                 'date_vente'    => $date,
                 'total'         => $total,
                 'type_paiement' => $credit ? 'credit' : 'comptant',
+                'mode_paiement' => $credit ? null : 'especes',
             ]);
             $vente->created_at = $date;
             $vente->updated_at = $date;
