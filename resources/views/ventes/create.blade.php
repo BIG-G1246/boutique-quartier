@@ -65,6 +65,13 @@
                 <label for="credit">{{ __('À crédit') }}</label>
             </div>
 
+            <div class="mb-4" id="bloc-mode">
+                <label for="mode_paiement" class="form-label">{{ __('Payé avec') }}</label>
+                <select id="mode_paiement" name="mode_paiement" class="form-select">
+                    @foreach ($modes as $cle => $libelle) <option value="{{ $cle }}" @selected(old('mode_paiement') === $cle)>{{ __($libelle) }}</option> @endforeach
+                </select>
+            </div>
+
             <div class="d-flex justify-content-between">
                 <label for="client_id" class="form-label">{{ __('Client') }} <span id="aide-client" class="text-danger d-none">{{ __('(obligatoire à crédit)') }}</span></label>
                 <a class="small" id="nouveau-client" href="{{ route('clients.create', ['retour' => 'vente']) }}">{{ __('+ Nouveau client') }}</a>

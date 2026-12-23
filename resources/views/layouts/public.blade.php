@@ -7,7 +7,10 @@
     @include('partials.assets')
 </head>
 <body class="d-flex flex-column min-vh-100">
-@php($entree = auth()->check() ? (auth()->user()->role === 'gerant' ? route('dashboard') : route('produits.index')) : route('login'))
+@php
+    $entree = auth()->check() ? (auth()->user()->role === 'gerant' ? route('dashboard') : route('produits.index')) : route('login');
+    $sections = ['fonctions' => 'Fonctions', 'apercu' => 'Aperçu', 'fonctionnement' => 'Comment ça marche', 'telephone' => 'Sur téléphone', 'questions' => 'Questions'];
+@endphp
 
 <nav class="navbar navbar-expand-lg navbar-dark nav-public sticky-top">
     <div class="container">
@@ -19,8 +22,9 @@
         </button>
         <div class="collapse navbar-collapse" id="menuPublic">
             <ul class="navbar-nav ms-lg-4 me-auto">
-                <li class="nav-item"><a class="nav-link" href="{{ route('accueil') }}#fonctions">{{ __('Fonctions') }}</a></li>
-                <li class="nav-item"><a class="nav-link" href="{{ route('accueil') }}#fonctionnement">{{ __('Comment ça marche') }}</a></li>
+                @foreach ($sections as $ancre => $titre)
+                    <li class="nav-item"><a class="nav-link" href="{{ route('accueil') }}#{{ $ancre }}">{{ __($titre) }}</a></li>
+                @endforeach
             </ul>
             <div class="d-flex align-items-center gap-3 mt-3 mt-lg-0">
                 @include('partials.langue')
@@ -42,9 +46,24 @@
 </main>
 
 <footer class="pied-public">
-    <div class="container py-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <span class="d-flex align-items-center gap-2">@include('partials.logo', ['taille' => 28]) {{ config('app.name') }}</span>
-        <span class="small">{{ __('Fait au Congo-Brazzaville') }}, {{ date('Y') }}</span>
+    <div class="container py-5">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="d-flex align-items-center gap-2 fw-bold text-white mb-3">@include('partials.logo', ['taille' => 40]) {{ config('app.name') }}</div>
+                <p class="mb-0" style="max-width: 36ch">{{ __('Stock, ventes et crédits des boutiques de quartier, en français et en lingala.') }}</p>
+            </div>
+            <div class="col-6 col-lg-3">
+                <h2 class="titre-pied">{{ __('Découvrir') }}</h2>
+                @foreach ($sections as $ancre => $titre) <a href="{{ route('accueil') }}#{{ $ancre }}">{{ __($titre) }}</a> @endforeach
+            </div>
+            <div class="col-6 col-lg-4">
+                <h2 class="titre-pied">{{ __('Utiliser') }}</h2>
+                <a href="{{ $entree }}">{{ auth()->check() ? __("Ouvrir l'application") : __('Se connecter') }}</a>
+                <a href="{{ config('boutique.apk') }}" rel="noopener">{{ __('Télécharger pour Android') }}</a>
+                @if (config('boutique.telephone')) <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('boutique.telephone')) }}">{{ config('boutique.telephone') }}</a> @endif
+            </div>
+        </div>
+        <div class="bas-de-page">{{ __('Projet de soutenance, IBanT.') }} {{ __('Fait au Congo-Brazzaville') }}, {{ date('Y') }}.</div>
     </div>
 </footer>
 

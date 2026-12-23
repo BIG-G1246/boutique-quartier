@@ -110,6 +110,7 @@
     const type = () => document.querySelector('input[name=type_paiement]:checked').value;
     function majType() {
         $('client_id').required = type() === 'credit';
+        $('bloc-mode').classList.toggle('d-none', type() === 'credit');
         $('aide-client').classList.toggle('d-none', type() !== 'credit');
     }
     document.querySelectorAll('input[name=type_paiement]').forEach(r => r.addEventListener('change', majType));
@@ -117,7 +118,7 @@
     // Avant d'aller créer un client : on garde la vente en cours
     $('nouveau-client').addEventListener('click', () => {
         const lignes = [...panier].map(([produit_id, quantite]) => ({ produit_id, quantite }));
-        try { sessionStorage.setItem('vente_en_cours', JSON.stringify({ lignes, type: type(), t: Date.now() })); } catch (e) {}
+        try { sessionStorage.setItem('vente_en_cours', JSON.stringify({ lignes, type: type(), mode: $('mode_paiement').value, t: Date.now() })); } catch (e) {}
     });
 
     // Enregistrement : au serveur s'il répond, sinon sur l'appareil
@@ -150,6 +151,7 @@
             reference: $('reference').value,
             utilisateur: BOUTIQUE.utilisateur,
             type_paiement: type(),
+            mode_paiement: $('mode_paiement').value,
             client_id: client.value || null,
             client: client.value ? client.selectedOptions[0].textContent.trim() : null,
             faite_le: new Date().toISOString(),
@@ -177,6 +179,7 @@
         anciennes.forEach(l => changer(l.produit_id, l.quantite));
     } else if (gardee && Array.isArray(gardee.lignes) && Date.now() - gardee.t < 600000) {
         gardee.lignes.forEach(l => changer(l.produit_id, l.quantite));
+        if (gardee.mode) $('mode_paiement').value = gardee.mode;
         if ($(gardee.type)) $(gardee.type).checked = true;
     }
     majType();

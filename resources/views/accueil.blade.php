@@ -65,6 +65,31 @@
     </div>
 </div>
 
+{{-- Le cahier et l'application --}}
+<section class="partie pb-0">
+    <div class="container">
+        <h2 class="mb-5" style="max-width: 18ch">{{ __('Le même travail, sans le cahier') }}</h2>
+        <div class="row g-4 align-items-stretch">
+            <div class="col-lg-6 apparait">
+                <div class="cahier h-100">
+                    <h3>{{ __('Avec le cahier') }}</h3>
+                    @foreach (['On compte le stock à la main, produit par produit.', 'On relit des pages pour retrouver une dette.', 'Une page perdue, et le compte est faux.', 'On voit les ventes, mais pas ce que l\'on gagne.', 'On ne sait pas qui a fait quoi.'] as $phrase)
+                        <p>{{ __($phrase) }}</p>
+                    @endforeach
+                </div>
+            </div>
+            <div class="col-lg-6 apparait">
+                <div class="avec h-100">
+                    <h3>{{ __("Avec l'application") }}</h3>
+                    @foreach (['Le stock baisse tout seul à chaque vente.', 'La dette de chaque client est toujours à jour.', 'Tout est enregistré, même après une coupure.', 'Le bénéfice du mois est calculé pour vous.', 'Chaque vente porte le nom de la personne.'] as $phrase)
+                        <p><i class="bi bi-check-lg"></i>{{ __($phrase) }}</p>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
 {{-- Fonctions --}}
 <section id="fonctions" class="partie">
     <div class="container">
@@ -80,6 +105,8 @@
                         ['bi-receipt', 'Ticket de vente', 'Un ticket à imprimer après chaque vente, avec le nom de votre boutique.'],
                         ['bi-cash-coin', 'Crédits et dettes', 'Dette de chaque client, paiements partiels en espèces, MTN MoMo ou Airtel Money.'],
                         ['bi-graph-up', 'Bénéfice et rapports', 'Ce que vous gagnez vraiment, par mois et par produit.'],
+                        ['bi-cash-stack', 'Caisse du jour', "Le soir, comptez l'argent : l'application vous dit s'il en manque."],
+                        ['bi-people', 'Équipe', 'Un compte par personne, que vous ouvrez et fermez vous-même.'],
                         ['bi-wifi-off', 'Marche sans Internet', 'La vente continue pendant une coupure, puis part toute seule au retour du réseau.'],
                         ['bi-truck', 'Fournisseurs', "Contacts, horaires d'ouverture et produits fournis, au même endroit."],
                         ['bi-translate', 'Deux langues', "Toute l'application en français ou en lingala, d'un simple clic."],
@@ -92,6 +119,33 @@
                 </div>
             </div>
         </div>
+    </div>
+</section>
+
+{{-- Aperçu : de vraies captures de l'application --}}
+<section id="apercu" class="partie apercu">
+    <div class="container">
+        <h2 class="mb-4">{{ __("Regardez l'application") }}</h2>
+        @php($ecrans = [
+            ['tableau-de-bord', 'Tableau de bord', 'Les ventes du jour, le bénéfice, les dettes et les produits à racheter.'],
+            ['vente', 'Vente', 'Touchez les photos, le panier se remplit et le total se calcule.'],
+            ['caisse', 'Caisse', "L'argent attendu, l'argent compté et l'écart."],
+            ['rapports', 'Rapports', 'Une période, tous vos chiffres, à imprimer ou à ouvrir dans Excel.'],
+        ])
+        <div class="nav filtres mb-4" role="tablist">
+            @foreach ($ecrans as $i => [$cle, $titre])
+                <button type="button" class="filtre {{ $i === 0 ? 'active' : '' }}" role="tab" id="onglet-{{ $cle }}" data-bs-toggle="tab" data-bs-target="#ecran-{{ $cle }}" aria-controls="ecran-{{ $cle }}" aria-selected="{{ $i === 0 ? 'true' : 'false' }}">{{ __($titre) }}</button>
+            @endforeach
+        </div>
+        <div class="tab-content">
+            @foreach ($ecrans as $i => [$cle, $titre, $texte])
+                <div class="tab-pane fade {{ $i === 0 ? 'show active' : '' }}" id="ecran-{{ $cle }}" role="tabpanel" aria-labelledby="onglet-{{ $cle }}" tabindex="0">
+                    <p class="mb-3">{{ __($texte) }}</p>
+                    <img class="ecran" src="{{ asset("img/accueil/ecran-{$cle}.jpg") }}" width="1400" height="875" loading="lazy" alt="{{ __($titre) }}">
+                </div>
+            @endforeach
+        </div>
+        <p class="small mt-3 mb-0">{{ __("Les chiffres affichés sont des exemples.") }}</p>
     </div>
 </section>
 
@@ -116,13 +170,35 @@
     </div>
 </section>
 
+{{-- Application pour téléphone --}}
+<section id="telephone" class="partie">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-5 order-lg-2 text-center apparait">
+                <img class="telephone" src="{{ asset('img/accueil/ecran-telephone.jpg') }}" width="390" height="844" loading="lazy" alt="{{ __("L'application Android, page de vente") }}">
+            </div>
+            <div class="col-lg-7 apparait">
+                <h2 class="mb-4">{{ __('La boutique dans votre poche') }}</h2>
+                <p class="lead">{{ __("Une application Android pour vendre, donner le ticket et suivre les dettes, même quand le réseau est coupé.") }}</p>
+                <ol class="pas-a-pas">
+                    <li>{{ __("Téléchargez l'application sur votre téléphone Android.") }}</li>
+                    <li>{{ __("Ouvrez le fichier et acceptez l'installation.") }}</li>
+                    <li>{{ __("Écrivez l'adresse de la boutique, puis votre e-mail et votre mot de passe.") }}</li>
+                </ol>
+                <a class="btn btn-primary btn-lg mt-3" href="{{ config('boutique.apk') }}" rel="noopener"><i class="bi bi-android2 me-2"></i>{{ __("Télécharger pour Android") }}</a>
+                <p class="text-muted mt-3 mb-0">{{ __("Sur iPhone et sur ordinateur, ouvrez ce site dans le navigateur : il s'utilise sans rien installer.") }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
 {{-- Profils et bon à savoir --}}
-<section class="partie">
+<section class="partie bg-white">
     <div class="container">
         <div class="row g-5">
             <div class="col-lg-6 apparait">
                 <h2 class="mb-4">{{ __('Deux profils, des droits clairs') }}</h2>
-                <div class="atout"><i class="bi bi-person-gear"></i><div><h3>{{ __('Gérant') }}</h3><p class="text-muted mb-0">{{ __('Accès complet : produits, prix, fournisseurs, rapports et statistiques.') }}</p></div></div>
+                <div class="atout"><i class="bi bi-person-gear"></i><div><h3>{{ __('Gérant') }}</h3><p class="text-muted mb-0">{{ __('Accès complet : produits, prix, caisse, équipe, fournisseurs et rapports.') }}</p></div></div>
                 <div class="atout"><i class="bi bi-person-check"></i><div><h3>{{ __('Vendeur') }}</h3><p class="text-muted mb-0">{{ __('Enregistre les ventes et les paiements, consulte le stock et les clients.') }}</p></div></div>
             </div>
             <div class="col-lg-6 apparait">
@@ -131,6 +207,7 @@
                     'Tous les prix sont en FCFA.',
                     'Le stock ne peut jamais devenir négatif.',
                     'Un paiement ne peut pas dépasser la dette du client.',
+                    "Une vente annulée reste visible, avec le motif et le nom.",
                     'Un produit déjà vendu est archivé, jamais effacé.',
                     'Chaque vente garde le prix du jour où elle a été faite.',
                 ] as $point)
@@ -140,6 +217,45 @@
         </div>
     </div>
 </section>
+
+{{-- Questions --}}
+<section id="questions" class="partie">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-4"><h2>{{ __('Questions fréquentes') }}</h2></div>
+            <div class="col-lg-8">
+                @foreach ([
+                    ['Faut-il Internet pour vendre ?', "Non. Sur l'ordinateur de la boutique, tout marche sans Internet. Sur un téléphone, la vente est gardée puis envoyée au retour du réseau."],
+                    ['Comment obtenir un compte ?', "C'est le gérant qui crée les comptes, dans la page « Équipe ». Il peut aussi donner un nouveau mot de passe."],
+                    ['Le vendeur voit-il mon bénéfice ?', "Non. Le bénéfice, les prix d'achat, la caisse et les rapports sont réservés au gérant."],
+                    ['Que faire en cas d\'erreur sur une vente ?', 'Le gérant annule la vente et écrit le motif. Les produits reviennent en stock et les chiffres se corrigent.'],
+                    ['Quels paiements puis-je noter ?', "Espèces, MTN MoMo et Airtel Money. L'application note le paiement, elle ne prend pas l'argent sur le compte du client."],
+                    ['Puis-je imprimer un ticket ?', "Oui, après chaque vente, sur une imprimante de caisse ou une imprimante normale. Sur le téléphone, le ticket se partage aussi par WhatsApp."],
+                    ['Mes chiffres sont-ils protégés ?', 'Chaque personne a son mot de passe, enregistré sous une forme illisible. Un compte fermé perd l\'accès tout de suite.'],
+                ] as [$question, $reponse])
+                    <details class="question"><summary>{{ __($question) }}<i class="bi bi-plus-lg"></i></summary><p>{{ __($reponse) }}</p></details>
+                @endforeach
+            </div>
+        </div>
+    </div>
+</section>
+
+{{-- Contact : ce que le gérant a écrit dans « Ma boutique » --}}
+@php($chiffresTel = preg_replace('/[^0-9+]/', '', (string) config('boutique.telephone')))
+@if (config('boutique.adresse') || config('boutique.telephone') || config('boutique.horaires'))
+<section id="contact" class="pb-5">
+    <div class="container">
+        <div class="contact apparait">
+            <h2 class="h3 fw-bold mb-4">{{ __('Trouver la boutique') }}</h2>
+            <div class="row g-4">
+                @if (config('boutique.adresse')) <div class="col-md"><i class="bi bi-geo-alt"></i><div><small>{{ __('Adresse') }}</small>{{ config('boutique.adresse') }}</div></div> @endif
+                @if (config('boutique.telephone')) <div class="col-md"><i class="bi bi-telephone"></i><div><small>{{ __('Téléphone') }}</small><a href="tel:{{ $chiffresTel }}">{{ config('boutique.telephone') }}</a></div></div> @endif
+                @if (config('boutique.horaires')) <div class="col-md"><i class="bi bi-clock"></i><div><small>{{ __('Horaires') }}</small>{{ config('boutique.horaires') }}</div></div> @endif
+            </div>
+        </div>
+    </div>
+</section>
+@endif
 
 {{-- Appel final --}}
 <section class="pb-5">

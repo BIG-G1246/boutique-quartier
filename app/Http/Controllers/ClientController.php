@@ -15,8 +15,8 @@ class ClientController extends Controller
         $recherche = is_string($request->query('q')) ? trim($request->query('q')) : '';
 
         $clients = Client::query()
-            ->withSum(['ventes as credits' => fn ($q) => $q->where('type_paiement', 'credit')], 'total')
-            ->withSum('paiements as payes', 'montant')
+            ->withSum('credits as total_credits', 'total')
+            ->withSum('paiements as total_payes', 'montant')
             ->withCount(['ventes', 'paiements'])
             ->when($recherche !== '', fn ($q) => $q->where('nom', 'like', "%{$recherche}%"))
             ->orderBy('nom')
@@ -57,7 +57,7 @@ class ClientController extends Controller
     public function show(Client $client)
     {
         $debutMois  = now()->startOfMonth();
-        $achatsMois = $client->ventes()->where('date_vente', '>=', $debutMois)->latest('date_vente')->get();
+        $achatsMois = $client->ventes()->valides()->where('date_vente', '>=', $debutMois)->latest('date_vente')->get();
 
         return view('clients.show', [
             'client'     => $client,

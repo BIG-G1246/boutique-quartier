@@ -6,8 +6,11 @@
         ['stock.index', 'stock.*', 'bi-arrow-left-right', 'Mouvements de stock', true],
         ['ventes.index', 'ventes.*', 'bi-receipt', 'Ventes', false],
         ['clients.index', 'clients.*', 'bi-people', 'Clients', false],
+        ['caisse.index', 'caisse.*', 'bi-cash-stack', 'Caisse', true],
         ['fournisseurs.index', 'fournisseurs.*', 'bi-truck', 'Fournisseurs', true],
         ['rapports.index', 'rapports.*', 'bi-graph-up', 'Rapports', true],
+        ['equipe.index', 'equipe.*', 'bi-person-gear', 'Équipe', true],
+        ['reglages', 'reglages', 'bi-shop', 'Ma boutique', true],
     ], fn ($l) => ! $l[4] || auth()->user()->can('gerer'));
 @endphp
 
@@ -35,11 +38,13 @@
     <div class="mt-auto pt-4">
         <div class="langues-bloc mb-3">@include('partials.langue')</div>
         <div class="utilisateur">
-            <span class="avatar">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
-            <div class="texte lh-sm flex-grow-1">
-                <div class="fw-semibold text-white">{{ auth()->user()->name }}</div>
-                <small>{{ auth()->user()->role === 'gerant' ? __('Gérant') : __('Vendeur') }}</small>
-            </div>
+            <a class="mon-compte" href="{{ route('compte') }}" title="{{ __('Mon compte') }}">
+                <span class="avatar">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
+                <span class="texte lh-sm">
+                    <span class="d-block fw-semibold text-white">{{ auth()->user()->name }}</span>
+                    <small>{{ __('Mon compte') }}</small>
+                </span>
+            </a>
             <form method="POST" action="{{ route('logout') }}" class="deconnexion">
                 @csrf
                 <button class="bouton-discret" title="{{ __('Déconnexion') }}" aria-label="{{ __('Déconnexion') }}"><i class="bi bi-box-arrow-right"></i></button>

@@ -1,4 +1,4 @@
-@php($couleurs = ['initial' => 'secondary', 'entree' => 'success', 'vente' => 'primary', 'perte' => 'danger', 'inventaire' => 'warning'])
+@php($couleurs = ['initial' => 'secondary', 'entree' => 'success', 'vente' => 'primary', 'annulation' => 'warning', 'perte' => 'danger', 'inventaire' => 'warning'])
 <div class="table-responsive">
     <table class="table table-hover align-middle mb-0">
         <thead>

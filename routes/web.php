@@ -1,15 +1,20 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CaisseController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\CompteController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PaiementController;
 use App\Http\Controllers\ProduitController;
 use App\Http\Controllers\VenteController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\EquipeController;
 use App\Http\Controllers\FournisseurController;
 use App\Http\Controllers\RapportController;
+use App\Http\Controllers\ReglageController;
 use App\Http\Controllers\StockController;
+use App\Http\Middleware\CompteActif;
 
 // Page d'accueil publique
 Route::view('/', 'accueil')->name('accueil');
@@ -25,7 +30,10 @@ Route::get('/connexion', [AuthController::class, 'formulaire'])->name('login')->
 Route::post('/connexion', [AuthController::class, 'connecter'])->middleware(['guest', 'throttle:connexion']);
 Route::post('/deconnexion', [AuthController::class, 'deconnecter'])->name('logout')->middleware('auth');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'auth.session', CompteActif::class])->group(function () {
+    Route::get('/mon-compte', [CompteController::class, 'edit'])->name('compte');
+    Route::put('/mon-compte', [CompteController::class, 'update'])->name('compte.update');
+
     Route::get('/produits', [ProduitController::class, 'index'])->name('produits.index');
 
     // Réservé au gérant
@@ -45,6 +53,17 @@ Route::middleware('auth')->group(function () {
 
         Route::resource('fournisseurs', FournisseurController::class)->parameters(['fournisseurs' => 'fournisseur']);
         Route::get('/rapports', [RapportController::class, 'index'])->name('rapports.index');
+        Route::get('/rapports/export', [RapportController::class, 'exporter'])->name('rapports.export');
+        Route::post('/ventes/{vente}/annuler', [VenteController::class, 'annuler'])->name('ventes.annuler');
+
+        Route::get('/caisse', [CaisseController::class, 'index'])->name('caisse.index');
+        Route::post('/caisse', [CaisseController::class, 'cloturer'])->name('caisse.cloturer');
+        Route::post('/depenses', [CaisseController::class, 'depenser'])->name('depenses.store');
+        Route::delete('/depenses/{depense}', [CaisseController::class, 'supprimerDepense'])->name('depenses.destroy');
+
+        Route::resource('equipe', EquipeController::class)->parameters(['equipe' => 'membre'])->except(['show', 'destroy']);
+        Route::get('/ma-boutique', [ReglageController::class, 'edit'])->name('reglages');
+        Route::put('/ma-boutique', [ReglageController::class, 'update'])->name('reglages.update');
 
         Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
     });

@@ -31,6 +31,11 @@
         <div class="carte p-4 h-100">
             <div class="text-muted small">{{ __('Dette actuelle') }}</div>
             <div class="fs-3 fw-bold {{ $dette > 0 ? 'text-danger' : 'text-success' }}">{{ $fcfa($dette) }}</div>
+            @if ($rappel = $client->rappelWhatsApp())
+                <a class="btn btn-sm btn-outline-success mt-3" href="{{ $rappel }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1"></i>{{ __('Rappeler par WhatsApp') }}</a>
+            @elseif ($dette > 0)
+                <a class="small" href="{{ route('clients.edit', $client) }}">{{ __('Ajoutez son téléphone pour le rappeler par WhatsApp') }}</a>
+            @endif
         </div>
     </div>
     <div class="col-md-4">
@@ -78,7 +83,7 @@
                     @forelse ($achatsMois as $vente)
                         <tr>
                             <td>{{ $vente->date_vente->format('d/m/Y H:i') }}</td>
-                            <td><span class="badge {{ $vente->type_paiement === 'credit' ? 'text-bg-warning' : 'text-bg-success' }}">{{ $vente->type_paiement === 'credit' ? __('À crédit') : __('Comptant') }}</span></td>
+                            <td>@include('ventes.etat')</td>
                             <td class="text-end">{{ $fcfa($vente->total) }}</td>
                             <td class="text-end"><a href="{{ route('ventes.show', $vente) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
                         </tr>
@@ -122,7 +127,7 @@
             @forelse ($ventes as $vente)
                 <tr>
                     <td>{{ $vente->date_vente->format('d/m/Y H:i') }}</td>
-                    <td><span class="badge {{ $vente->type_paiement === 'credit' ? 'text-bg-warning' : 'text-bg-success' }}">{{ $vente->type_paiement === 'credit' ? __('À crédit') : __('Comptant') }}</span></td>
+                    <td>@include('ventes.etat')</td>
                     <td class="text-end">{{ $fcfa($vente->total) }}</td>
                     <td class="text-end"><a href="{{ route('ventes.show', $vente) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
                 </tr>

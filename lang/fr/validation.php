@@ -16,6 +16,10 @@ return [
     'after'         => 'Le champ :attribute doit être postérieur à :date.',
     'date_format'   => 'Le champ :attribute doit être au format :format.',
     'required_with' => 'Le champ :attribute est obligatoire quand :values est renseigné.',
+    'unique' => "Cette :attribute est déjà utilisée.",
+    'confirmed' => "Les deux nouveaux mots de passe sont différents.",
+    'current_password' => "Le mot de passe actuel est incorrect.",
+    'before_or_equal' => "Le champ :attribute ne peut pas être dans le futur.",
     'min' => [
         'numeric' => 'Le champ :attribute doit être au moins :min.',
         'string'  => 'Le champ :attribute doit contenir au moins :min caractères.',
@@ -37,5 +41,7 @@ return [
         'heure_fermeture' => 'heure de fermeture', 'jours' => "jours d'ouverture", 'jours.*' => 'jour',
         'notes' => 'notes', 'prix_achat' => "prix d'achat", 'quantite' => 'quantité', 'note' => 'note', 'type' => 'type',
         'fournisseur_id' => 'fournisseur',
+        'name' => 'nom', 'role' => 'rôle', 'actuel' => 'mot de passe actuel', 'jour' => 'jour', 'libelle' => 'détail',
+        'fond' => 'fond de caisse', 'compte' => 'argent compté', 'motif' => 'motif', 'horaires' => 'horaires', 'message' => 'message',
     ],
 ];

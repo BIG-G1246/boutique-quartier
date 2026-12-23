@@ -26,6 +26,7 @@
                 <option value="">{{ __('Tous les types') }}</option>
                 <option value="comptant" @selected($type === 'comptant')>{{ __('Comptant') }}</option>
                 <option value="credit" @selected($type === 'credit')>{{ __('À crédit') }}</option>
+                <option value="annulee" @selected($type === 'annulee')>{{ __('Annulées') }}</option>
             </select>
         </div>
         <div class="col-6 col-md-3">
@@ -67,12 +68,10 @@
                     <td>{{ $vente->date_vente->format('d/m/Y H:i') }}</td>
                     <td>{{ $vente->client->nom ?? '—' }}</td>
                     <td>
-                        <span class="badge {{ $vente->type_paiement === 'credit' ? 'text-bg-warning' : 'text-bg-success' }}">
-                            {{ $vente->type_paiement === 'credit' ? __('À crédit') : __('Comptant') }}
-                        </span>
+                        @include('ventes.etat')
                     </td>
                     <td>{{ $vente->user->name }}</td>
-                    <td class="text-end fw-semibold">{{ $fcfa($vente->total) }}</td>
+                    <td class="text-end fw-semibold {{ $vente->annulee_le ? 'text-decoration-line-through text-muted' : '' }}">{{ $fcfa($vente->total) }}</td>
                     <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ route('ventes.show', $vente) }}"><i class="bi bi-eye"></i> {{ __('Voir') }}</a></td>
                 </tr>
             @empty

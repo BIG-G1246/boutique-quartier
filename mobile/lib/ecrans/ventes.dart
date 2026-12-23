@@ -45,6 +45,8 @@ class PageVentes extends StatelessWidget {
                     ? ('Refusée', Couleurs.piment, Couleurs.piment50)
                     : v.id == null
                     ? ('En attente', Couleurs.ambreTexte, Couleurs.ambre50)
+                    : v.annulee
+                    ? ('Annulée', Couleurs.brume600, Couleurs.brume200)
                     : v.credit
                     ? ('Crédit', Couleurs.nuit600, Couleurs.nuit50)
                     : ('Payée', Couleurs.feuille, Couleurs.feuille50);

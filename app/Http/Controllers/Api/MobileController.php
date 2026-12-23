@@ -23,7 +23,7 @@ class MobileController extends Controller
         ]);
 
         $user = User::where('email', $donnees['email'])->first();
-        if (! $user || ! Hash::check($donnees['password'], $user->password)) {
+        if (! $user?->actif || ! Hash::check($donnees['password'], $user->password)) {
             throw ValidationException::withMessages(['email' => __('Identifiants incorrects.')]);
         }
 
@@ -49,6 +49,7 @@ class MobileController extends Controller
             'nom'        => config('app.name'),
             'adresse'    => config('boutique.adresse'),
             'telephone'  => config('boutique.telephone'),
+            'message'    => config('boutique.message'),
             'produits'   => Produit::where('actif', true)->orderBy('nom')->get()->map(fn ($p) => [
                 'id'        => $p->id,
                 'nom'       => $p->nom,
@@ -59,8 +60,8 @@ class MobileController extends Controller
                 'photo'     => $p->photo ? 'photos/produits/' . $p->photo : null,
             ]),
             'clients'    => Client::query()
-                ->withSum(['ventes as credits' => fn ($q) => $q->where('type_paiement', 'credit')], 'total')
-                ->withSum('paiements as payes', 'montant')
+                ->withSum('credits as total_credits', 'total')
+                ->withSum('paiements as total_payes', 'montant')
                 ->orderBy('nom')->get()
                 ->map(fn ($c) => ['id' => $c->id, 'nom' => $c->nom, 'telephone' => $c->telephone, 'dette' => $c->dette()]),
             'chiffres'   => $gerant ? $this->chiffres() : null,   // jamais envoyé au vendeur
@@ -73,6 +74,8 @@ class MobileController extends Controller
             'id'      => $v->id,
             'date'    => $v->date_vente->toIso8601String(),
             'total'   => $v->total,
+            'mode'    => $v->mode_paiement,
+            'annulee' => $v->annulee_le !== null,
             'credit'  => $v->type_paiement === 'credit',
             'client'  => $v->client?->nom,
             'vendeur' => $v->user->name,
@@ -85,10 +88,11 @@ class MobileController extends Controller
         $mois = now()->startOfMonth();
 
         return [
-            'jour'     => (int) Vente::whereDate('date_vente', today())->sum('total'),
-            'nb_jour'  => Vente::whereDate('date_vente', today())->count(),
-            'mois'     => (int) Vente::where('date_vente', '>=', $mois)->sum('total'),
+            'jour'     => (int) Vente::valides()->whereDate('date_vente', today())->sum('total'),
+            'nb_jour'  => Vente::valides()->whereDate('date_vente', today())->count(),
+            'mois'     => (int) Vente::valides()->where('date_vente', '>=', $mois)->sum('total'),
             'benefice' => (int) LigneVente::join('ventes', 'ventes.id', '=', 'ligne_ventes.vente_id')
+                ->whereNull('ventes.annulee_le')
                 ->where('ventes.date_vente', '>=', $mois)
                 ->selectRaw(LigneVente::SQL_BENEFICE . ' as benefice')->value('benefice'),
         ];

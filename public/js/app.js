@@ -62,7 +62,7 @@ const Attente = {
                 const r = await fetch(BOUTIQUE.ventes, {
                     method: 'POST',
                     headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': etat.jeton },
-                    body: JSON.stringify({ reference: v.reference, type_paiement: v.type_paiement, client_id: v.client_id, faite_le: v.faite_le, lignes: v.lignes.map(l => ({ produit_id: l.produit_id, quantite: l.quantite })) }),
+                    body: JSON.stringify({ reference: v.reference, type_paiement: v.type_paiement, mode_paiement: v.mode_paiement, client_id: v.client_id, faite_le: v.faite_le, lignes: v.lignes.map(l => ({ produit_id: l.produit_id, quantite: l.quantite })) }),
                 });
                 if (r.ok) {
                     this.retirer(v.reference);

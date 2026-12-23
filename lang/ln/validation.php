@@ -16,6 +16,10 @@ return [
     'after'         => ':attribute esengeli kozala nsima ya :date.',
     'date_format'   => ':attribute ezali malamu te.',
     'required_with' => 'Esengeli kotya :attribute ntango :values etyami.',
+    'unique' => ":attribute oyo esili kosalelama.",
+    'confirmed' => "Maloba mibale ya kokɔta ya sika ekokani te.",
+    'current_password' => "Liloba ya kokɔta ya sikoyo ezali malamu te.",
+    'before_or_equal' => ":attribute ekoki kozala na mikolo ezali koya te.",
     'min' => [
         'numeric' => ':attribute esengeli kozala ata :min.',
         'string'  => ':attribute esengeli kozala na bilembo :min ata moke.',
@@ -37,5 +41,7 @@ return [
         'heure_fermeture' => 'ngonga ya kozibela', 'jours' => 'mikolo ya kofungola', 'jours.*' => 'mokolo',
         'notes' => 'makambo mosusu', 'prix_achat' => 'ntalo ya kosomba', 'quantite' => 'motango', 'note' => 'likanisi', 'type' => 'lolenge',
         'fournisseur_id' => 'mopesi',
+        'name' => 'kombo', 'role' => 'mosala', 'actuel' => 'liloba ya kokɔta ya sikoyo', 'jour' => 'mokolo', 'libelle' => 'ndimbola',
+        'fond' => 'mbongo ya ebandeli', 'compte' => 'mbongo etangami', 'motif' => 'ntina', 'horaires' => 'bangonga', 'message' => 'maloba',
     ],
 ];

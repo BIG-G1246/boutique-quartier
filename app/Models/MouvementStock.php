@@ -10,6 +10,7 @@ class MouvementStock extends Model
         'initial'    => 'Stock de départ',
         'entree'     => 'Réapprovisionnement',
         'vente'      => 'Vente',
+        'annulation' => 'Vente annulée',
         'perte'      => 'Perte',
         'inventaire' => 'Inventaire',
     ];
