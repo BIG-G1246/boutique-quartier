@@ -4,7 +4,6 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $programme = 'C:\Essai é\Boutique de quartier'
 $env:LOCALAPPDATA = 'C:\Données de Gédéon'
-$env:USERPROFILE = $env:LOCALAPPDATA
 $donnees = "$env:LOCALAPPDATA\BoutiqueDeQuartier"
 New-Item $env:LOCALAPPDATA -ItemType Directory -Force | Out-Null
 
@@ -72,10 +71,10 @@ try {
     Verifier (Test-Path "$donnees\database.sqlite") 'elle garde les ventes'
     Verifier (@(Get-ChildItem "$donnees\photos\produits").Count -gt 0) 'elle garde les photos'
 
-    # Reprise d'une ancienne boutique, avec un vrai MySQL et l'ancien projet rangé sur le Bureau
+    # Reprise d'une ancienne boutique, avec un vrai MySQL et l'ancien projet dans C:\dev, que la reprise ne connaît pas
     Remove-Item $donnees -Recurse -Force
-    New-Item "$env:USERPROFILE\Desktop\Ancien projet é\public" -ItemType Directory -Force | Out-Null
-    Copy-Item public\photos "$env:USERPROFILE\Desktop\Ancien projet é\public" -Recurse
+    New-Item "C:\dev\boutique é\public" -ItemType Directory -Force | Out-Null
+    Copy-Item public\photos "C:\dev\boutique é\public" -Recurse
     $mysql = (Get-ChildItem 'C:\Program Files\MySQL', 'C:\Program Files\MariaDB*' -Recurse -Filter mysqld.exe -ErrorAction SilentlyContinue | Select-Object -First 1).DirectoryName
     if (-not $mysql) { throw 'MySQL est absent de ce Windows' }
     $journal = 'C:\mysql-essai.txt'
@@ -96,6 +95,14 @@ try {
     $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
     $r = Envoyer '/demarrage' '/demarrage' @{ depart = 'xampp'; base = 'boutique' }
     Verifier ($r.Content -match 'Votre boutique est reprise') 'la boutique de XAMPP est reprise'
+    Verifier ($r.Content -match 'de photo') 'la reprise signale les photos introuvables'
+
+    # Comme le gérant : Ma boutique, puis « Chercher les photos »
+    $m2 = 'UPDATE users SET password = "' + (& "$programme\php\php.exe" -r 'echo password_hash("motdepasse1", PASSWORD_BCRYPT);') + '"'
+    & "$programme\php\php.exe" -d "extension_dir=$programme\php\ext" -r '(new PDO("sqlite:" . $argv[1]))->exec($argv[2]);' "$donnees\database.sqlite" $m2
+    Envoyer '/connexion' '/connexion' @{ email = 'gerant@boutique.cg'; password = 'motdepasse1' } | Out-Null
+    $r = Envoyer '/ma-boutique' '/ma-boutique/photos' @{ dossier = 'C:\dev\boutique é'; base = 'boutique' }
+    Write-Host ([regex]::Match($r.Content, '(?s)alert-(success|danger).*?</div>').Value -replace '<[^>]+>|\s+', ' ')
     # Seules les photos utilisées par un produit de la base sont attendues
     $sql = Get-Content sql\boutique.sql -Raw
     $anciennes = @((Get-ChildItem public\photos\produits -Filter *.jpg).Name | Where-Object { $sql.Contains($_) })
