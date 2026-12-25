@@ -27,6 +27,7 @@ function Ouvrir {
 }
 function Fermer {
     Stop-Process $script:p -Force
+    Remove-Item "$donnees\port.txt"   # le programme a été tué : il n'a pas pu le faire
     Start-Sleep 3
     Verifier (-not (Get-Process php -ErrorAction SilentlyContinue | Where-Object Path -like "$programme*")) "PHP s'arrête avec le programme"
 }
@@ -40,6 +41,13 @@ try {
     Installer
     Ouvrir
     $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
+    # PROVISOIRE
+    Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+    $e = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $e.Width, $e.Height
+    [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $m = New-Object System.IO.MemoryStream
+    $i.Save($m, [System.Drawing.Imaging.ImageFormat]::Jpeg); $t = [Convert]::ToBase64String($m.ToArray())
+    for ($k = 0; $k -lt $t.Length; $k += 4000) { Write-Host ('IMG:' + $t.Substring($k, [Math]::Min(4000, $t.Length - $k))) }
+    # FIN PROVISOIRE
     Verifier ((Page '/').Content -match 'Bienvenue dans votre boutique') 'le premier démarrage est proposé'
 
     $r = Envoyer '/demarrage' '/demarrage' @{ depart = 'xampp'; base = 'boutique' }
@@ -53,7 +61,6 @@ try {
 
     $r = Envoyer '/ventes/creer' '/ventes' @{ type_paiement = 'comptant'; mode_paiement = 'especes'; 'lignes[0][produit_id]' = 1; 'lignes[0][quantite]' = 2 }
     Verifier ((Page '/ventes/1/ticket').Content -match 'Chez Gédéon') 'une vente donne un ticket'
-    Page '/up' | Out-Null
     Fermer
 
     Installer   # par-dessus : c'est une mise à jour
