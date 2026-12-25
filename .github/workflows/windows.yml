@@ -1,0 +1,56 @@
+name: Setup Windows
+
+# Fabrique le Setup pour PC, puis l'essaie sur un vrai Windows : installer, vendre, mettre à jour, désinstaller.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['mobile/**', 'captures/**', 'docs/**', '**.md']
+  pull_request:
+    paths-ignore: ['mobile/**', 'captures/**', 'docs/**', '**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: fileinfo, mbstring, openssl, pdo_sqlite
+          coverage: none
+      - run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress
+      - run: ./windows/fabriquer.ps1 -Version "2.0.${{ github.run_number }}"
+      - run: ./windows/essayer.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: boutique-de-quartier-setup
+          path: Boutique-de-quartier-Setup.exe
+          if-no-files-found: error
+
+  # Une fois la modification fusionnée dans main, le Setup est mis en ligne à une adresse qui ne change pas :
+  # https://github.com/BIG-G1246/boutique-quartier/releases/download/application-pc/Boutique-de-quartier-Setup.exe
+  publier:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: setup
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: boutique-de-quartier-setup
+      - name: Créer la page de téléchargement la première fois
+        run: |
+          gh release view application-pc > /dev/null 2>&1 || gh release create application-pc \
+            --target "$GITHUB_SHA" --title "Setup pour PC (Windows)" \
+            --notes "Ouvre ce fichier sur un PC Windows 10 ou 11 pour installer la boutique. Guide : INSTALLER_SUR_PC.md"
+      - run: gh release upload application-pc Boutique-de-quartier-Setup.exe --clobber

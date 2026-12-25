@@ -186,7 +186,10 @@
                     <li>{{ __("Écrivez l'adresse de la boutique, puis votre e-mail et votre mot de passe.") }}</li>
                 </ol>
                 <a class="btn btn-primary btn-lg mt-3" href="{{ config('boutique.apk') }}" rel="noopener"><i class="bi bi-android2 me-2"></i>{{ __("Télécharger pour Android") }}</a>
-                <p class="text-muted mt-3 mb-0">{{ __("Sur iPhone et sur ordinateur, ouvrez ce site dans le navigateur : il s'utilise sans rien installer.") }}</p>
+                <h3 class="h5 mt-5 mb-2">{{ __('Ou sur le PC de la boutique') }}</h3>
+                <p class="mb-3">{{ __("Un seul fichier à installer sur Windows 10 ou 11. La boutique marche ensuite sans Internet.") }}</p>
+                <a class="btn btn-outline-primary btn-lg" href="{{ config('boutique.setup') }}" rel="noopener"><i class="bi bi-windows me-2"></i>{{ __('Télécharger pour Windows') }}</a>
+                <p class="text-muted mt-3 mb-0">{{ __("Sur iPhone et sur Mac, ouvrez ce site dans le navigateur : il s'utilise sans rien installer.") }}</p>
             </div>
         </div>
     </div>

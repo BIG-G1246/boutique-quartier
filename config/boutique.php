@@ -14,6 +14,12 @@ return [
     'horaires'  => env('BOUTIQUE_HORAIRES'),
     'message'   => env('BOUTIQUE_MESSAGE'),
 
+    // Vrai quand la boutique a été installée avec le Setup Windows (dossier windows/)
+    'pc' => (bool) env('BOUTIQUE_PC', false),
+
+    // Fichier d'installation pour Windows, proposé sur la page d'accueil
+    'setup' => env('BOUTIQUE_SETUP', 'https://github.com/BIG-G1246/boutique-quartier/releases/download/application-pc/Boutique-de-quartier-Setup.exe'),
+
     // Fichier d'installation de l'application Android, proposé sur la page d'accueil
     'apk' => env('BOUTIQUE_APK', 'https://github.com/BIG-G1246/boutique-quartier/releases/download/application-mobile/Boutique-de-quartier.apk'),
 ];

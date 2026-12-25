@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -28,6 +29,18 @@ class User extends Authenticatable
     ];
 
     protected $attributes = ['actif' => true];
+
+    // Toujours en minuscules : SQLite distingue « Money@... » de « money@... », pas MySQL
+    public function setEmailAttribute(string $email): void
+    {
+        $this->attributes['email'] = Str::lower(trim($email));
+    }
+
+    // Première page après la connexion
+    public function pageDepart(): string
+    {
+        return $this->role === 'gerant' ? 'dashboard' : 'produits.index';
+    }
 
     /**
      * The attributes that should be hidden for serialization.

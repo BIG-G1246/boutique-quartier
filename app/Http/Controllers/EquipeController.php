@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class EquipeController extends Controller
@@ -20,6 +21,7 @@ class EquipeController extends Controller
 
     public function store(Request $request)
     {
+        $request->merge(['email' => Str::lower((string) $request->input('email'))]);
         User::create($request->validate($this->regles() + ['password' => ['required', 'string', 'min:8', 'max:72']]));
 
         return redirect()->route('equipe.index')->with('succes', __('Compte créé. Donnez son e-mail et son mot de passe à cette personne.'));
@@ -32,6 +34,7 @@ class EquipeController extends Controller
 
     public function update(Request $request, User $membre)
     {
+        $request->merge(['email' => Str::lower((string) $request->input('email'))]);
         $donnees = $request->validate($this->regles($membre) + ['password' => ['nullable', 'string', 'min:8', 'max:72']]);
         $donnees['actif'] = $request->boolean('actif');
 
