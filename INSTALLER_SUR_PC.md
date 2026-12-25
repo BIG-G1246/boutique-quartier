@@ -23,8 +23,8 @@ La boutique s'ouvre et te demande comment commencer :
 | Reprendre ma boutique de XAMPP | Tes produits, clients, ventes, dettes et comptes sont copiés. |
 
 **Pour reprendre ta boutique de XAMPP**, démarre d'abord **MySQL** dans XAMPP. Garde `boutique` comme nom de base
-et laisse le mot de passe MySQL vide, sauf si tu en as mis un. Pour garder les photos, écris aussi le dossier
-de l'ancien projet. Tu te connectes ensuite avec ton e-mail et ton mot de passe habituels.
+et laisse le mot de passe MySQL vide, sauf si tu en as mis un. Les photos sont cherchées
+dans XAMPP, le Bureau, Documents et Téléchargements. Si l'ancien projet est ailleurs, écris son dossier. Tu te connectes ensuite avec ton e-mail et ton mot de passe habituels.
 L'ancienne base est seulement lue : elle ne change pas, et une base d'une version plus ancienne est acceptée.
 
 Après la reprise, utilise seulement la nouvelle boutique. Les deux ne se parlent pas.
@@ -69,6 +69,8 @@ n'apparaît pas dans les autres. Choisis-en une seule pour le vrai travail : le 
 - **Un message d'erreur à l'ouverture :** ferme, rouvre, et si ça continue envoie une capture d'écran avec
   le fichier `%LOCALAPPDATA%\BoutiqueDeQuartier\journal.txt`.
 - **La reprise dit que MySQL ne répond pas :** dans XAMPP, clique sur **Start** à côté de MySQL, puis réessaie.
+- **Les photos des produits manquent après la reprise :** installe le dernier Setup par-dessus, démarre MySQL dans XAMPP,
+  puis ouvre **Ma boutique** et clique sur **Chercher les photos**. Rien d'autre ne change.
 - **Le téléphone ne se connecte pas :** vérifie le Wi-Fi, puis l'autorisation de PHP dans le pare-feu de Windows.
 - **Mot de passe du vendeur oublié :** le gérant en donne un nouveau dans **Équipe**.
   Celui du gérant ne se retrouve pas depuis l'application : note-le bien.

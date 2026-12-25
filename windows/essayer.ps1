@@ -4,6 +4,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $programme = 'C:\Essai é\Boutique de quartier'
 $env:LOCALAPPDATA = 'C:\Données de Gédéon'
+$env:USERPROFILE = $env:LOCALAPPDATA
 $donnees = "$env:LOCALAPPDATA\BoutiqueDeQuartier"
 New-Item $env:LOCALAPPDATA -ItemType Directory -Force | Out-Null
 
@@ -70,6 +71,30 @@ try {
     Verifier (-not (Test-Path "$programme\Boutique.exe")) 'la désinstallation retire le programme'
     Verifier (Test-Path "$donnees\database.sqlite") 'elle garde les ventes'
     Verifier (@(Get-ChildItem "$donnees\photos\produits").Count -gt 0) 'elle garde les photos'
+
+    # Reprise d'une ancienne boutique, avec un vrai MySQL et l'ancien projet rangé sur le Bureau
+    Remove-Item $donnees -Recurse -Force
+    New-Item "$env:USERPROFILE\Desktop\Ancien projet é\public" -ItemType Directory -Force | Out-Null
+    Copy-Item public\photos "$env:USERPROFILE\Desktop\Ancien projet é\public" -Recurse
+    $mysql = (Get-ChildItem 'C:\Program Files\MySQL', 'C:\Program Files\MariaDB*' -Recurse -Filter mysqld.exe -ErrorAction SilentlyContinue | Select-Object -First 1).DirectoryName
+    if (-not $mysql) { throw 'MySQL est absent de ce Windows' }
+    & "$mysql\mysqld.exe" --initialize-insecure --datadir=C:\mysql-essai | Out-Host
+    $m = Start-Process "$mysql\mysqld.exe" -ArgumentList '--datadir=C:\mysql-essai', '--port=3306' -PassThru
+    for ($i = 0; $i -lt 30; $i++) { Start-Sleep 1; & "$mysql\mysqladmin.exe" -uroot -h127.0.0.1 ping 2>$null | Out-Null; if ($LASTEXITCODE -eq 0) { break } }
+    & "$mysql\mysql.exe" -uroot -h127.0.0.1 -e 'CREATE DATABASE IF NOT EXISTS boutique CHARACTER SET utf8mb4'
+    cmd /c "`"$mysql\mysql.exe`" -uroot -h127.0.0.1 --default-character-set=utf8mb4 boutique < sql\boutique.sql"
+    Verifier ($LASTEXITCODE -eq 0) "l'ancienne base est prête"
+
+    Installer
+    Ouvrir
+    $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
+    $r = Envoyer '/demarrage' '/demarrage' @{ depart = 'xampp'; base = 'boutique' }
+    Verifier ($r.Content -match 'Votre boutique est reprise') 'la boutique de XAMPP est reprise'
+    $anciennes = @(Get-ChildItem public\photos\produits -Filter *.jpg).Name
+    $reprises = @($anciennes | Where-Object { Test-Path "$donnees\photos\produits\$_" }).Count
+    Verifier ($reprises -eq $anciennes.Count) "les photos de l'ancien projet sont retrouvées ($reprises)"
+    Fermer
+    Stop-Process $m -Force
 }
 catch {
     Get-Content "$donnees\journal.txt", "$donnees\storage\logs\*.log" -ErrorAction SilentlyContinue | Select-Object -First 80

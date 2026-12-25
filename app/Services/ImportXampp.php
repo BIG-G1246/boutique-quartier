@@ -3,11 +3,10 @@
 namespace App\Services;
 
 use Illuminate\Database\Connection;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use PDOException;
 use RuntimeException;
 
 // Copie une boutique qui tournait avec XAMPP (MySQL) dans la base de ce PC.
@@ -34,8 +33,19 @@ class ImportXampp
         return DB::connection('xampp');
     }
 
+    // Message à montrer quand MySQL refuse
+    public static function expliquer(PDOException $e): string
+    {
+        return __(match (true) {
+            Str::contains($e->getMessage(), ['[2002]', '[2006]']) => "MySQL ne répond pas. Ouvrez XAMPP, cliquez sur « Start » à côté de MySQL, puis réessayez.",
+            Str::contains($e->getMessage(), '[1049]') => "Aucune base ne porte ce nom dans MySQL.",
+            Str::contains($e->getMessage(), ['[1045]', '[1698]']) => "MySQL demande un mot de passe. Écrivez-le ci-dessous.",
+            default => "La copie n'a pas marché. Rien n'a été enregistré et l'ancienne boutique n'a pas changé.",
+        });
+    }
+
     /** @return array<string, int> nombre de lignes copiées par table */
-    public function importer(Connection $source, ?string $dossierPhotos = null): array
+    public function importer(Connection $source): array
     {
         $schema = $source->getSchemaBuilder();
         foreach (self::OBLIGATOIRES as $table) {
@@ -47,7 +57,7 @@ class ImportXampp
             throw new RuntimeException(__("Cette base n'a pas de compte gérant."));
         }
 
-        $copies = DB::transaction(function () use ($source, $schema) {
+        return DB::transaction(function () use ($source, $schema) {
             $copies = [];
             foreach (self::TABLES as $table) {
                 $copies[$table] = $schema->hasTable($table) ? $this->copier($source, $table) : 0;
@@ -61,10 +71,6 @@ class ImportXampp
 
             return $copies;
         });
-
-        $this->reprendrePhotos($dossierPhotos);
-
-        return $copies;
     }
 
     private function copier(Connection $source, string $table): int
@@ -99,38 +105,5 @@ class ImportXampp
             'produit_id' => $produit->id, 'type' => 'initial', 'quantite' => $produit->stock,
             'stock_apres' => $produit->stock, 'created_at' => now(), 'updated_at' => now(),
         ]));
-    }
-
-    private function reprendrePhotos(?string $dossier): void
-    {
-        foreach (['produits', 'clients'] as $table) {
-            File::ensureDirectoryExists(public_path("photos/{$table}"));
-
-            foreach (DB::table($table)->whereNotNull('photo')->get(['id', 'photo']) as $ligne) {
-                $nom   = basename($ligne->photo);
-                $copie = public_path("photos/{$table}/{$nom}");
-                $trouvee = is_file($copie)
-                    || ($dossier && is_file("{$dossier}/{$table}/{$nom}") && copy("{$dossier}/{$table}/{$nom}", $copie));
-                if (! $trouvee) {
-                    DB::table($table)->where('id', $ligne->id)->update(['photo' => null]);
-                }
-            }
-        }
-
-        Artisan::call('produits:photos');   // les produits connus sans photo reçoivent celle du projet
-    }
-
-    // Dossier « photos » de l'ancien projet : celui indiqué, sinon le premier trouvé dans XAMPP
-    public static function dossierPhotos(?string $projet): ?string
-    {
-        $projets = $projet ? [$projet] : (glob('C:/xampp/htdocs/*', GLOB_ONLYDIR) ?: []);
-        foreach ($projets as $chemin) {
-            $photos = rtrim(str_replace('\\', '/', $chemin), '/') . '/public/photos';
-            if (is_dir("{$photos}/produits")) {
-                return $photos;
-            }
-        }
-
-        return null;
     }
 }

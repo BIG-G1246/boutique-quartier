@@ -69,6 +69,7 @@ Route::middleware(['auth', 'auth.session', CompteActif::class])->group(function 
         Route::resource('equipe', EquipeController::class)->parameters(['equipe' => 'membre'])->except(['show', 'destroy']);
         Route::get('/ma-boutique', [ReglageController::class, 'edit'])->name('reglages');
         Route::put('/ma-boutique', [ReglageController::class, 'update'])->name('reglages.update');
+        Route::post('/ma-boutique/photos', [ReglageController::class, 'photos'])->name('reglages.photos');
 
         Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
     });

@@ -6,6 +6,7 @@ use App\Models\Client;
 use App\Models\Produit;
 use App\Models\User;
 use App\Services\ImportXampp;
+use App\Services\RetrouverPhotos;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -84,12 +85,20 @@ class SetupPcTest extends TestCase
     public function test_reprendre_une_boutique_de_la_version_1(): void
     {
         $source = $this->ancienneBoutique();
-        File::makeDirectory($this->dossier . '/photos/produits', recursive: true);
-        File::put($this->dossier . '/photos/produits/test-reprise.jpg', 'image');
+        $photo = public_path('photos/produits/test-reprise.jpg');
 
-        $copies = app(ImportXampp::class)->importer($source, $this->dossier . '/photos');
-        $photo  = public_path('photos/produits/test-reprise.jpg');
+        $copies = app(ImportXampp::class)->importer($source);
+        $resultat = app(RetrouverPhotos::class)->chercher($source, [$this->dossier]);
+        $this->assertSame(['retrouvees' => 0, 'manquantes' => 2], $resultat);
+        $this->assertDatabaseHas('produits', ['id' => 3, 'photo' => null]);
+
+        // Le dossier arrive plus tard : la photo revient, où qu'elle soit rangée
+        File::makeDirectory($this->dossier . '/copie du projet/public/photos/produits', recursive: true);
+        File::put($this->dossier . '/copie du projet/public/photos/produits/test-reprise.jpg', 'image');
+        $resultat = app(RetrouverPhotos::class)->chercher($source, ['/dossier/absent', $this->dossier]);
+        $this->assertSame(['retrouvees' => 1, 'manquantes' => 1], $resultat);
         $this->assertFileExists($photo);
+        $this->assertDatabaseHas('produits', ['id' => 3, 'photo' => 'test-reprise.jpg']);
         File::delete($photo);
 
         $this->assertSame([2, 1, 2], [$copies['produits'], $copies['clients'], $copies['ventes']]);
@@ -97,7 +106,6 @@ class SetupPcTest extends TestCase
         $this->assertDatabaseHas('ventes', ['id' => 7, 'mode_paiement' => 'especes']);
         $this->assertDatabaseHas('ventes', ['id' => 8, 'mode_paiement' => null]);
         $this->assertDatabaseHas('mouvements_stock', ['produit_id' => 3, 'type' => 'initial', 'stock_apres' => 12]);
-        $this->assertDatabaseHas('produits', ['id' => 3, 'photo' => 'test-reprise.jpg']);
         $this->assertDatabaseHas('produits', ['id' => 4, 'photo' => null]);
 
         // Le même mot de passe marche, et les nouvelles ventes suivent les anciennes
@@ -105,6 +113,21 @@ class SetupPcTest extends TestCase
         $this->vendre(Produit::find(3), 1)->assertSessionHasNoErrors();
         $this->assertDatabaseHas('ventes', ['id' => 9]);
         $this->assertSame(2, $source->table('ventes')->count());
+    }
+
+    public function test_chercher_les_photos_est_reserve_au_gerant_sur_ce_pc(): void
+    {
+        $this->actingAs($this->gerant())->get('/ma-boutique')->assertOk()->assertSee('Retrouver mes photos');
+        $this->post('/ma-boutique/photos', ['base' => 'boutique', 'dossier' => '"/dossier/absent"'])->assertSessionHasErrors('dossier');
+        $this->withServerVariables(['REMOTE_ADDR' => '192.168.1.30'])->post('/ma-boutique/photos')->assertForbidden();
+
+        $this->flushSession();
+        $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1'])->actingAs($this->vendeur())->post('/ma-boutique/photos')->assertForbidden();
+
+        config(['boutique.pc' => false]);
+        $this->flushSession();
+        $this->actingAs($this->gerant())->post('/ma-boutique/photos')->assertForbidden();
+        $this->get('/ma-boutique')->assertDontSee('Retrouver mes photos');
     }
 
     public function test_une_base_qui_n_est_pas_une_boutique_est_refusee(): void
