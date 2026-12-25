@@ -11,12 +11,16 @@ function Verifier($condition, $texte) {
     if (-not $condition) { throw "ÉCHEC : $texte" }
     Write-Host "OK : $texte"
 }
-function Installer {
-    $p = Start-Process .\Boutique-de-quartier-Setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$programme`"" -Wait -PassThru
+function Installer($essai = 'non') {
+    # Avec « oui », le Setup ouvre lui-même la boutique à la fin, comme quand on laisse la case cochée
+    $p = Start-Process .\Boutique-de-quartier-Setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/essai=$essai", "/DIR=`"$programme`"" -PassThru
+    $null = $p.Handle   # sans cela, le code de sortie n'est pas gardé
+    $p.WaitForExit()
     Verifier ($p.ExitCode -eq 0) 'le Setup installe la boutique'
 }
 function Ouvrir {
-    $script:p = Start-Process "$programme\Boutique.exe" -ArgumentList '--test' -PassThru
+    $script:p = Get-Process Boutique -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $script:p) { $script:p = Start-Process "$programme\Boutique.exe" -ArgumentList '--test' -PassThru }
     for ($i = 0; $i -lt 120 -and -not (Test-Path "$donnees\port.txt"); $i++) {
         if ($script:p.HasExited) { break }
         Start-Sleep 1
@@ -92,7 +96,7 @@ try {
     # Des noms à soi : les photos d'exemple du projet ne peuvent pas les remplacer
     & "$mysql\mysql.exe" @client boutique -e "UPDATE produits SET nom = CONCAT(nom, ' maison')"
 
-    Installer
+    Installer 'oui'
     Ouvrir
     $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
     $r = Envoyer '/demarrage' '/demarrage' @{ depart = 'xampp'; base = 'boutique' }
@@ -101,6 +105,7 @@ try {
 
     # Comme le gérant : Ma boutique, puis « Chercher les photos »
     $m2 = 'UPDATE users SET password = "' + (& "$programme\php\php.exe" -r 'echo password_hash("motdepasse1", PASSWORD_BCRYPT);') + '"'
+    Write-Host 'Boutique ouverte par le Setup'
     & "$programme\php\php.exe" -d "extension_dir=$programme\php\ext" -r '(new PDO("sqlite:" . $argv[1]))->exec($argv[2]);' "$donnees\database.sqlite" $m2
     Envoyer '/connexion' '/connexion' @{ email = 'gerant@boutique.cg'; password = 'motdepasse1' } | Out-Null
     $r = Envoyer '/ma-boutique' '/ma-boutique/photos' @{ dossier = 'C:\dev\boutique é'; base = 'boutique' }
