@@ -53,12 +53,6 @@ Filename: "{app}\Boutique.exe"; Description: "Ouvrir la boutique"; Flags: nowait
 ; Pour l'essai automatique (/essai=oui) : un programme ouvert par le Setup a moins de droits que par l'icône
 Filename: "{app}\Boutique.exe"; Parameters: "--test"; Flags: nowait; Check: ModeEssai
 
-[Code]
-function ModeEssai: Boolean;
-begin
-  Result := ExpandConstant('{param:essai|non}') = 'oui';
-end;
-
 ; « photos » est un lien vers les données : on retire le lien, jamais les photos
 [UninstallDelete]
 Type: dirifempty; Name: "{app}\app\public\photos"
@@ -66,3 +60,9 @@ Type: filesandordirs; Name: "{app}\app\bootstrap"
 Type: dirifempty; Name: "{app}\app\public"
 Type: dirifempty; Name: "{app}\app"
 Type: dirifempty; Name: "{app}"
+
+[Code]
+function ModeEssai: Boolean;
+begin
+  Result := ExpandConstant('{param:essai|non}') = 'oui';
+end;
