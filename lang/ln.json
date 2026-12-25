@@ -547,7 +547,6 @@
   "Ouvrir ma boutique": "Kofungola boutique na ngai",
   "Votre boutique est prête.": "Boutique na bino ezali prɛ.",
   "Votre boutique est reprise : :produits produits, :clients clients et :ventes ventes. Connectez-vous avec votre e-mail et votre mot de passe habituels.": "Boutique na bino ezongi: biloko :produits, bakiliya :clients mpe botɛki :ventes. Bokɔta na e-mail mpe liloba ya kokɔta na bino ya momesano.",
-  "Ce dossier ne contient pas les photos de la boutique.": "Dossier oyo ezali na bafoto ya boutique te.",
   "MySQL ne répond pas. Ouvrez XAMPP, cliquez sur « Start » à côté de MySQL, puis réessayez.": "MySQL ezali koyanola te. Bofungola XAMPP, bofina « Start » pene ya MySQL, mpe bomeka lisusu.",
   "Aucune base ne porte ce nom dans MySQL.": "Base moko te ezali na kombo oyo na MySQL.",
   "MySQL demande un mot de passe. Écrivez-le ci-dessous.": "MySQL ezali kosɛnga liloba ya kokɔta. Bokoma yango awa.",
@@ -557,5 +556,14 @@
   "Télécharger pour Windows": "Kozwa mpo na Windows",
   "Ou sur le PC de la boutique": "To na PC ya boutique",
   "Un seul fichier à installer sur Windows 10 ou 11. La boutique marche ensuite sans Internet.": "Fichier moko kaka ya kotya na Windows 10 to 11. Na nsima boutique esalaka kozanga Internet.",
-  "Sur iPhone et sur Mac, ouvrez ce site dans le navigateur : il s'utilise sans rien installer.": "Na iPhone mpe na Mac, bofungola site oyo na navigateur: esalaka kozanga kotya eloko."
+  "Sur iPhone et sur Mac, ouvrez ce site dans le navigateur : il s'utilise sans rien installer.": "Na iPhone mpe na Mac, bofungola site oyo na navigateur: esalaka kozanga kotya eloko.",
+  "Ce dossier n'existe pas. Vérifiez l'adresse.": "Dossier oyo ezali te. Botala lisusu adresse.",
+  ":n produits n'ont pas de photo. Le gérant peut les chercher dans « Ma boutique ».": "Biloko :n ezali na foto te. Mokambi akoki koluka yango na « Boutique na ngai ».",
+  ":n photos retrouvées. Produits encore sans photo : :m.": "Bafoto :n emonani. Biloko oyo ezali naino na foto te: :m.",
+  "Retrouver mes photos": "Kozongisa bafoto na ngai",
+  "Reprend les photos de l'ancienne boutique. Démarrez MySQL dans XAMPP avant. La recherche peut durer quelques minutes.": "Ekozongisa bafoto ya boutique ya kala. Bopelisa MySQL na XAMPP liboso. Koluka ekoki kozwa miniti mwa ndambo.",
+  "Dossier de l'ancien projet": "Dossier ya projet ya kala",
+  "Sans adresse, la recherche se fait dans XAMPP, le Bureau, Documents et Téléchargements.": "Soki adresse ezali te, bolukiluki ekosalama na XAMPP, Bureau, Documents mpe Téléchargements.",
+  "Chercher les photos": "Koluka bafoto",
+  "Tous les produits ont déjà leur photo.": "Biloko nyonso esi ezali na foto."
 }

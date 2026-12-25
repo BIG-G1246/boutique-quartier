@@ -5,12 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Reglage;
 use App\Models\User;
 use App\Services\ImportXampp;
+use App\Services\RetrouverPhotos;
 use Database\Seeders\ExempleSeeder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use PDOException;
 use RuntimeException;
@@ -69,29 +69,29 @@ class DemarrageController extends Controller
             'ancien_dossier' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $photos = ImportXampp::dossierPhotos($donnees['ancien_dossier'] ?? null);
-        if (! empty($donnees['ancien_dossier']) && ! $photos) {
+        $dossier = RetrouverPhotos::nettoyer($donnees['ancien_dossier'] ?? null);
+        if ($dossier && ! is_dir($dossier)) {
             return back()->withInput($request->except('mdp_mysql'))
-                ->withErrors(['ancien_dossier' => __("Ce dossier ne contient pas les photos de la boutique.")]);
+                ->withErrors(['ancien_dossier' => __("Ce dossier n'existe pas. Vérifiez l'adresse.")]);
         }
 
         set_time_limit(300);
         try {
-            $copies = app(ImportXampp::class)->importer(
-                ImportXampp::connexion($donnees['base'], $donnees['mdp_mysql'] ?? ''), $photos
-            );
+            $ancienne = ImportXampp::connexion($donnees['base'], $donnees['mdp_mysql'] ?? '');
+            $copies   = app(ImportXampp::class)->importer($ancienne);
         } catch (PDOException $e) {
             report($e);
-            $message = match (true) {
-                Str::contains($e->getMessage(), ['[2002]', '[2006]']) => "MySQL ne répond pas. Ouvrez XAMPP, cliquez sur « Start » à côté de MySQL, puis réessayez.",
-                Str::contains($e->getMessage(), '[1049]') => "Aucune base ne porte ce nom dans MySQL.",
-                Str::contains($e->getMessage(), ['[1045]', '[1698]']) => "MySQL demande un mot de passe. Écrivez-le ci-dessous.",
-                default => "La copie n'a pas marché. Rien n'a été enregistré et l'ancienne boutique n'a pas changé.",
-            };
 
-            return back()->withInput($request->except('mdp_mysql'))->withErrors(['base' => __($message)]);
+            return back()->withInput($request->except('mdp_mysql'))->withErrors(['base' => ImportXampp::expliquer($e)]);
         } catch (RuntimeException $e) {
             return back()->withInput($request->except('mdp_mysql'))->withErrors(['base' => $e->getMessage()]);
+        }
+
+        $photos = app(RetrouverPhotos::class)->chercher($ancienne, array_filter([$dossier, ...RetrouverPhotos::dossiersHabituels()]));
+        if ($photos['manquantes']) {
+            session()->flash('erreur', __(
+                ":n produits n'ont pas de photo. Le gérant peut les chercher dans « Ma boutique ».", ['n' => $photos['manquantes']]
+            ));
         }
 
         return redirect()->route('login')->with('succes', __(

@@ -27,6 +27,7 @@ jobs:
       - run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress
       - run: ./windows/fabriquer.ps1 -Version "2.0.${{ github.run_number }}"
       - run: ./windows/essayer.ps1
+        timeout-minutes: 6
       - uses: actions/upload-artifact@v4
         with:
           name: boutique-de-quartier-setup
