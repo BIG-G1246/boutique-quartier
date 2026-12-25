@@ -66,7 +66,7 @@ n'apparaît pas dans les autres. Choisis-en une seule pour le vrai travail : le 
 
 ## En cas de problème
 
-- **« La boutique n'a pas pu démarrer » ou une erreur :** ferme, rouvre, et si ça continue envoie une capture d'écran avec
+- **Un message d'erreur à l'ouverture :** ferme, rouvre, et si ça continue envoie une capture d'écran avec
   le fichier `%LOCALAPPDATA%\BoutiqueDeQuartier\journal.txt`.
 - **La reprise dit que MySQL ne répond pas :** dans XAMPP, clique sur **Start** à côté de MySQL, puis réessaie.
 - **Le téléphone ne se connecte pas :** vérifie le Wi-Fi, puis l'autorisation de PHP dans le pare-feu de Windows.
