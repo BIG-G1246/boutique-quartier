@@ -89,6 +89,8 @@ try {
     Write-Host "MySQL prêt après $i s"
     & "$mysql\mysql.exe" @client boutique -e 'source sql/boutique.sql'
     Verifier ($LASTEXITCODE -eq 0) "l'ancienne base est prête"
+    # Des noms à soi : les photos d'exemple du projet ne peuvent pas les remplacer
+    & "$mysql\mysql.exe" @client boutique -e "UPDATE produits SET nom = CONCAT(nom, ' maison')"
 
     Installer
     Ouvrir
