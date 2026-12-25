@@ -19,7 +19,7 @@ class AttacherPhotos extends Command
     {
         $dossier = base_path('database/photos');
         File::ensureDirectoryExists($dossier);
-        File::ensureDirectoryExists(public_path('photos/produits'));
+        File::ensureDirectoryExists(config('boutique.photos') . '/produits');
 
         $produits = Produit::where('actif', true)->orderBy('nom')->get();
 
@@ -48,10 +48,10 @@ class AttacherPhotos extends Command
             }
 
             $nom = Str::random(16) . '.' . self::AUTORISES[$type];
-            copy($source, public_path('photos/produits/' . $nom));
+            copy($source, config('boutique.photos') . '/produits/' . $nom);
 
             if ($p->photo) {
-                File::delete(public_path('photos/produits/' . basename($p->photo)));
+                File::delete(config('boutique.photos') . '/produits/' . basename($p->photo));
             }
             $p->update(['photo' => $nom]);
             $attachees++;

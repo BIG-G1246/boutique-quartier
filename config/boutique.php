@@ -17,6 +17,9 @@ return [
     // Vrai quand la boutique a été installée avec le Setup Windows (dossier windows/)
     'pc' => (bool) env('BOUTIQUE_PC', false),
 
+    // Dossier des photos. Avec le Setup, elles sont rangées avec les données et servies par windows/routeur.php.
+    'photos' => env('BOUTIQUE_PHOTOS') ?: public_path('photos'),
+
     // Fichier d'installation pour Windows, proposé sur la page d'accueil
     'setup' => env('BOUTIQUE_SETUP', 'https://github.com/BIG-G1246/boutique-quartier/releases/download/application-pc/Boutique-de-quartier-Setup.exe'),
 

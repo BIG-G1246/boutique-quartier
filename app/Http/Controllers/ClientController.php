@@ -121,7 +121,7 @@ class ClientController extends Controller
         }
         $fichier = $request->file('photo');
         $nom = Str::random(16) . '.' . $fichier->extension();   // extension déduite du vrai contenu
-        $fichier->move(public_path('photos/clients'), $nom);
+        $fichier->move(config('boutique.photos') . '/clients', $nom);
 
         return $nom;
     }
@@ -129,7 +129,7 @@ class ClientController extends Controller
     private function supprimerPhoto(?string $nom): void
     {
         if ($nom) {
-            File::delete(public_path('photos/clients/' . basename($nom)));
+            File::delete(config('boutique.photos') . '/clients/' . basename($nom));
         }
     }
 }
