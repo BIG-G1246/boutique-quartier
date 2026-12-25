@@ -22,7 +22,7 @@ class MobileController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $user = User::where('email', $donnees['email'])->first();
+        $user = User::where('email', strtolower($donnees['email']))->first();
         if (! $user?->actif || ! Hash::check($donnees['password'], $user->password)) {
             throw ValidationException::withMessages(['email' => __('Identifiants incorrects.')]);
         }

@@ -60,6 +60,7 @@
                 <h2 class="titre-pied">{{ __('Utiliser') }}</h2>
                 <a href="{{ $entree }}">{{ auth()->check() ? __("Ouvrir l'application") : __('Se connecter') }}</a>
                 <a href="{{ config('boutique.apk') }}" rel="noopener">{{ __('Télécharger pour Android') }}</a>
+                <a href="{{ config('boutique.setup') }}" rel="noopener">{{ __('Télécharger pour Windows') }}</a>
                 @if (config('boutique.telephone')) <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('boutique.telephone')) }}">{{ config('boutique.telephone') }}</a> @endif
             </div>
         </div>

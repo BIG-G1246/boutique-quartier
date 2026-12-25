@@ -26,3 +26,9 @@ Thumbs.db
 # Photos des clients : données personnelles
 /public/photos/clients/*
 !/public/photos/clients/.gitkeep
+
+# Fabrication du Setup Windows
+/paquet
+/php.zip
+/php-complet
+/Boutique-de-quartier-Setup.exe

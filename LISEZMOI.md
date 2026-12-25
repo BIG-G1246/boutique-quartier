@@ -27,6 +27,9 @@ Auteur : BAZIMBAKANA NDOUNDOU Gervely Dieuveil · Projet de soutenance · IBanT,
 
 ## Installation
 
+Pour utiliser la boutique sur un PC Windows, le plus simple est le Setup : voir [INSTALLER_SUR_PC.md](INSTALLER_SUR_PC.md).
+Les étapes ci-dessous servent à travailler sur le code.
+
 Prérequis : PHP 8.2, Composer, MySQL (XAMPP convient).
 
 1. Démarrer MySQL, puis créer une base vide `boutique` (utf8mb4_unicode_ci) dans phpMyAdmin.

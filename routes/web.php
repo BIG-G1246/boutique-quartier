@@ -5,6 +5,7 @@ use App\Http\Controllers\CaisseController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\CompteController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DemarrageController;
 use App\Http\Controllers\PaiementController;
 use App\Http\Controllers\ProduitController;
 use App\Http\Controllers\VenteController;
@@ -24,6 +25,10 @@ Route::get('/langue/{locale}', function (string $locale) {
     session(['locale' => $locale]);
     return back();
 })->whereIn('locale', ['fr', 'ln'])->name('langue');
+
+// Premier démarrage après le Setup Windows : créer le compte du gérant ou reprendre une boutique
+Route::get('/demarrage', [DemarrageController::class, 'formulaire'])->name('demarrage');
+Route::post('/demarrage', [DemarrageController::class, 'enregistrer'])->middleware('throttle:20,1');
 
 // Connexion
 Route::get('/connexion', [AuthController::class, 'formulaire'])->name('login')->middleware('guest');

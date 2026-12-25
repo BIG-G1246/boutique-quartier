@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -19,11 +20,11 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
+        $donnees['email'] = Str::lower($donnees['email']);
+
         if (Auth::attempt($donnees + ['actif' => true])) {
             $request->session()->regenerate();
-            return redirect()->intended(
-                auth()->user()->role === 'gerant' ? route('dashboard') : route('produits.index')
-            );
+            return redirect()->intended(route(auth()->user()->pageDepart()));
         }
 
         return back()->withErrors(['email' => __('Identifiants incorrects.')])->onlyInput('email');
