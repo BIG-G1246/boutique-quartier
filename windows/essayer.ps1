@@ -41,13 +41,6 @@ try {
     Installer
     Ouvrir
     $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
-    # PROVISOIRE
-    Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-    $e = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $e.Width, $e.Height
-    [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $m = New-Object System.IO.MemoryStream
-    $i.Save($m, [System.Drawing.Imaging.ImageFormat]::Jpeg); $t = [Convert]::ToBase64String($m.ToArray())
-    for ($k = 0; $k -lt $t.Length; $k += 4000) { Write-Host ('IMG:' + $t.Substring($k, [Math]::Min(4000, $t.Length - $k))) }
-    # FIN PROVISOIRE
     Verifier ((Page '/').Content -match 'Bienvenue dans votre boutique') 'le premier démarrage est proposé'
 
     $r = Envoyer '/demarrage' '/demarrage' @{ depart = 'xampp'; base = 'boutique' }
