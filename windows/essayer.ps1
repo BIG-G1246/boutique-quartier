@@ -32,10 +32,10 @@ function Fermer {
     Start-Sleep 3
     Verifier (-not (Get-Process php -ErrorAction SilentlyContinue | Where-Object Path -like "$programme*")) "PHP s'arrête avec le programme"
 }
-function Page($chemin) { Invoke-WebRequest "$site$chemin" -WebSession $script:session }
+function Page($chemin) { Invoke-WebRequest "$site$chemin" -TimeoutSec 60 -WebSession $script:session }
 function Envoyer($depuis, $vers, $champs) {
     $champs['_token'] = [regex]::Match((Page $depuis).Content, 'name="_token" value="([^"]+)"').Groups[1].Value
-    Invoke-WebRequest "$site$vers" -Method Post -Body $champs -WebSession $script:session -Headers @{ Referer = "$site$depuis" }
+    Invoke-WebRequest "$site$vers" -Method Post -TimeoutSec 60 -Body $champs -WebSession $script:session -Headers @{ Referer = "$site$depuis" }
 }
 
 try {
@@ -78,11 +78,17 @@ try {
     Copy-Item public\photos "$env:USERPROFILE\Desktop\Ancien projet é\public" -Recurse
     $mysql = (Get-ChildItem 'C:\Program Files\MySQL', 'C:\Program Files\MariaDB*' -Recurse -Filter mysqld.exe -ErrorAction SilentlyContinue | Select-Object -First 1).DirectoryName
     if (-not $mysql) { throw 'MySQL est absent de ce Windows' }
-    & "$mysql\mysqld.exe" --initialize-insecure --datadir=C:\mysql-essai | Out-Host
-    $m = Start-Process "$mysql\mysqld.exe" -ArgumentList '--datadir=C:\mysql-essai', '--port=3306' -PassThru
-    for ($i = 0; $i -lt 30; $i++) { Start-Sleep 1; & "$mysql\mysqladmin.exe" -uroot -h127.0.0.1 ping 2>$null | Out-Null; if ($LASTEXITCODE -eq 0) { break } }
-    & "$mysql\mysql.exe" -uroot -h127.0.0.1 -e 'CREATE DATABASE IF NOT EXISTS boutique CHARACTER SET utf8mb4'
-    cmd /c "`"$mysql\mysql.exe`" -uroot -h127.0.0.1 --default-character-set=utf8mb4 boutique < sql\boutique.sql"
+    $journal = 'C:\mysql-essai.txt'
+    Start-Process "$mysql\mysqld.exe" -ArgumentList '--no-defaults', '--initialize-insecure', '--datadir=C:\mysql-essai', "--log-error=$journal" -Wait
+    $m = Start-Process "$mysql\mysqld.exe" -ArgumentList '--no-defaults', '--datadir=C:\mysql-essai', '--port=3306', '--mysqlx=OFF', "--log-error=$journal" -PassThru
+    $client = '--no-defaults', '-uroot', '-h127.0.0.1', '--protocol=TCP', '--connect-timeout=5', '--default-character-set=utf8mb4'
+    for ($i = 0; $i -lt 30; $i++) {
+        Start-Sleep 1
+        & "$mysql\mysql.exe" @client -e 'CREATE DATABASE IF NOT EXISTS boutique CHARACTER SET utf8mb4' 2>$null
+        if ($LASTEXITCODE -eq 0) { break }
+    }
+    Write-Host "MySQL prêt après $i s"
+    & "$mysql\mysql.exe" @client boutique -e 'source sql/boutique.sql'
     Verifier ($LASTEXITCODE -eq 0) "l'ancienne base est prête"
 
     Installer
@@ -97,7 +103,7 @@ try {
     Stop-Process $m -Force
 }
 catch {
-    Get-Content "$donnees\journal.txt", "$donnees\storage\logs\*.log" -ErrorAction SilentlyContinue | Select-Object -First 80
+    Get-Content "$donnees\journal.txt", 'C:\mysql-essai.txt', "$donnees\storage\logs\*.log" -ErrorAction SilentlyContinue | Select-Object -First 80
     $extrait = (Get-Content "$donnees\journal.txt", "$donnees\storage\logs\*.log" -ErrorAction SilentlyContinue | Select-Object -First 25) -join '%0A'
     Write-Host "::error::$_ %0A$extrait"
     exit 1

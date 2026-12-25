@@ -42,6 +42,10 @@ class ReglageController extends Controller
 
         $resultat = $recherche->chercher($ancienne, array_filter([$dossier, ...RetrouverPhotos::dossiersHabituels()]));
 
+        if (! $resultat['retrouvees'] && ! $resultat['manquantes']) {
+            return redirect()->route('reglages')->with('succes', __('Tous les produits ont déjà leur photo.'));
+        }
+
         return redirect()->route('reglages')->with($resultat['retrouvees'] ? 'succes' : 'erreur', __(
             ':n photos retrouvées. Produits encore sans photo : :m.', ['n' => $resultat['retrouvees'], 'm' => $resultat['manquantes']]
         ));

@@ -564,5 +564,6 @@
   "Reprend les photos de l'ancienne boutique. Démarrez MySQL dans XAMPP avant. La recherche peut durer quelques minutes.": "Ekozongisa bafoto ya boutique ya kala. Bopelisa MySQL na XAMPP liboso. Koluka ekoki kozwa miniti mwa ndambo.",
   "Dossier de l'ancien projet": "Dossier ya projet ya kala",
   "Sans adresse, la recherche se fait dans XAMPP, le Bureau, Documents et Téléchargements.": "Soki adresse ezali te, bolukiluki ekosalama na XAMPP, Bureau, Documents mpe Téléchargements.",
-  "Chercher les photos": "Koluka bafoto"
+  "Chercher les photos": "Koluka bafoto",
+  "Tous les produits ont déjà leur photo.": "Biloko nyonso esi ezali na foto."
 }
