@@ -96,7 +96,9 @@ try {
     $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
     $r = Envoyer '/demarrage' '/demarrage' @{ depart = 'xampp'; base = 'boutique' }
     Verifier ($r.Content -match 'Votre boutique est reprise') 'la boutique de XAMPP est reprise'
-    $anciennes = @(Get-ChildItem public\photos\produits -Filter *.jpg).Name
+    # Seules les photos utilisées par un produit de la base sont attendues
+    $sql = Get-Content sql\boutique.sql -Raw
+    $anciennes = @((Get-ChildItem public\photos\produits -Filter *.jpg).Name | Where-Object { $sql.Contains($_) })
     $reprises = @($anciennes | Where-Object { Test-Path "$donnees\photos\produits\$_" }).Count
     Verifier ($reprises -eq $anciennes.Count) "les photos de l'ancien projet sont retrouvées ($reprises)"
     Fermer
