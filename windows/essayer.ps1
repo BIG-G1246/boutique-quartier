@@ -60,7 +60,10 @@ try {
     Verifier ((Page '/ventes/1/ticket').Content -match 'Chez Gédéon') 'une vente donne un ticket'
     Fermer
 
+    # La première version rangeait les photos derrière un lien : la mise à jour doit le retirer sans toucher aux photos
+    New-Item "$programme\app\public\photos" -ItemType Junction -Target "$donnees\photos" | Out-Null
     Installer   # par-dessus : c'est une mise à jour
+    Verifier (-not (Test-Path "$programme\app\public\photos")) "l'ancien lien des photos est retiré"
     Ouvrir
     Verifier (@(Get-ChildItem "$donnees\sauvegardes\boutique-*.sqlite").Count -eq 1) 'une sauvegarde est faite'
     $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession

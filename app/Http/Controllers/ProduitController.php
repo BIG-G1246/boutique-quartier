@@ -136,7 +136,7 @@ class ProduitController extends Controller
         $fichier = $request->file('photo');
         // extension() se base sur le vrai contenu du fichier, pas sur son nom
         $nom = Str::random(16) . '.' . $fichier->extension();
-        $fichier->move(public_path('photos/produits'), $nom);
+        $fichier->move(config('boutique.photos') . '/produits', $nom);
 
         return $nom;
     }
@@ -144,7 +144,7 @@ class ProduitController extends Controller
     private function supprimerPhoto(?string $nom): void
     {
         if ($nom) {
-            File::delete(public_path('photos/produits/' . basename($nom)));
+            File::delete(config('boutique.photos') . '/produits/' . basename($nom));
         }
     }
 }
