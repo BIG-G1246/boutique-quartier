@@ -30,7 +30,7 @@ class RetrouverPhotos
     {
         $voulues = [];   // nom du fichier => [table, id]
         foreach (['produits', 'clients'] as $table) {
-            File::ensureDirectoryExists(public_path("photos/{$table}"));
+            File::ensureDirectoryExists(config('boutique.photos') . "/{$table}");
             foreach ($this->sansPhoto($table) as $ligne) {
                 $nom = $ligne->photo ?: ($ancienne ? $this->ancienNom($ancienne, $table, $ligne) : null);
                 if ($nom) {
@@ -62,7 +62,7 @@ class RetrouverPhotos
     private function sansPhoto(string $table)
     {
         return DB::table($table)->get($table === 'produits' ? ['id', 'nom', 'photo', 'actif'] : ['id', 'nom', 'photo'])
-            ->filter(fn ($l) => ! $l->photo || ! is_file(public_path("photos/{$table}/" . basename($l->photo))));
+            ->filter(fn ($l) => ! $l->photo || ! is_file(config('boutique.photos') . "/{$table}/" . basename($l->photo)));
     }
 
     private function ancienNom(Connection $ancienne, string $table, object $ligne): ?string
@@ -97,7 +97,7 @@ class RetrouverPhotos
                     continue;
                 }
                 [$table, $id] = $voulues[$nom];
-                if (@copy($fichier->getPathname(), public_path("photos/{$table}/{$nom}"))) {
+                if (@copy($fichier->getPathname(), config('boutique.photos') . "/{$table}/{$nom}")) {
                     DB::table($table)->where('id', $id)->update(['photo' => $nom]);
                     unset($voulues[$nom]);
                 }

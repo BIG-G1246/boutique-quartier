@@ -4,7 +4,6 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $programme = 'C:\Essai é\Boutique de quartier'
 $env:LOCALAPPDATA = 'C:\Données de Gédéon'
-$env:USERPROFILE = $env:LOCALAPPDATA
 $donnees = "$env:LOCALAPPDATA\BoutiqueDeQuartier"
 New-Item $env:LOCALAPPDATA -ItemType Directory -Force | Out-Null
 
@@ -12,12 +11,16 @@ function Verifier($condition, $texte) {
     if (-not $condition) { throw "ÉCHEC : $texte" }
     Write-Host "OK : $texte"
 }
-function Installer {
-    $p = Start-Process .\Boutique-de-quartier-Setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$programme`"" -Wait -PassThru
+function Installer($essai = 'non') {
+    # Avec « oui », le Setup ouvre lui-même la boutique à la fin, comme quand on laisse la case cochée
+    $p = Start-Process .\Boutique-de-quartier-Setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/essai=$essai", "/DIR=`"$programme`"" -PassThru
+    $null = $p.Handle   # sans cela, le code de sortie n'est pas gardé
+    $p.WaitForExit()
     Verifier ($p.ExitCode -eq 0) 'le Setup installe la boutique'
 }
 function Ouvrir {
-    $script:p = Start-Process "$programme\Boutique.exe" -ArgumentList '--test' -PassThru
+    $script:p = Get-Process Boutique -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $script:p) { $script:p = Start-Process "$programme\Boutique.exe" -ArgumentList '--test' -PassThru }
     for ($i = 0; $i -lt 120 -and -not (Test-Path "$donnees\port.txt"); $i++) {
         if ($script:p.HasExited) { break }
         Start-Sleep 1
@@ -57,7 +60,10 @@ try {
     Verifier ((Page '/ventes/1/ticket').Content -match 'Chez Gédéon') 'une vente donne un ticket'
     Fermer
 
+    # La première version rangeait les photos derrière un lien : la mise à jour doit le retirer sans toucher aux photos
+    New-Item "$programme\app\public\photos" -ItemType Junction -Target "$donnees\photos" | Out-Null
     Installer   # par-dessus : c'est une mise à jour
+    Verifier (-not (Test-Path "$programme\app\public\photos")) "l'ancien lien des photos est retiré"
     Ouvrir
     Verifier (@(Get-ChildItem "$donnees\sauvegardes\boutique-*.sqlite").Count -eq 1) 'une sauvegarde est faite'
     $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
@@ -72,10 +78,10 @@ try {
     Verifier (Test-Path "$donnees\database.sqlite") 'elle garde les ventes'
     Verifier (@(Get-ChildItem "$donnees\photos\produits").Count -gt 0) 'elle garde les photos'
 
-    # Reprise d'une ancienne boutique, avec un vrai MySQL et l'ancien projet rangé sur le Bureau
+    # Reprise d'une ancienne boutique, avec un vrai MySQL et l'ancien projet dans C:\dev, que la reprise ne connaît pas
     Remove-Item $donnees -Recurse -Force
-    New-Item "$env:USERPROFILE\Desktop\Ancien projet é\public" -ItemType Directory -Force | Out-Null
-    Copy-Item public\photos "$env:USERPROFILE\Desktop\Ancien projet é\public" -Recurse
+    New-Item "C:\dev\boutique é\public" -ItemType Directory -Force | Out-Null
+    Copy-Item public\photos "C:\dev\boutique é\public" -Recurse
     $mysql = (Get-ChildItem 'C:\Program Files\MySQL', 'C:\Program Files\MariaDB*' -Recurse -Filter mysqld.exe -ErrorAction SilentlyContinue | Select-Object -First 1).DirectoryName
     if (-not $mysql) { throw 'MySQL est absent de ce Windows' }
     $journal = 'C:\mysql-essai.txt'
@@ -90,12 +96,23 @@ try {
     Write-Host "MySQL prêt après $i s"
     & "$mysql\mysql.exe" @client boutique -e 'source sql/boutique.sql'
     Verifier ($LASTEXITCODE -eq 0) "l'ancienne base est prête"
+    # Des noms à soi : les photos d'exemple du projet ne peuvent pas les remplacer
+    & "$mysql\mysql.exe" @client boutique -e "UPDATE produits SET nom = CONCAT(nom, ' maison')"
 
-    Installer
+    Installer 'oui'
     Ouvrir
     $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
     $r = Envoyer '/demarrage' '/demarrage' @{ depart = 'xampp'; base = 'boutique' }
     Verifier ($r.Content -match 'Votre boutique est reprise') 'la boutique de XAMPP est reprise'
+    Verifier ($r.Content -match 'de photo') 'la reprise signale les photos introuvables'
+
+    # Comme le gérant : Ma boutique, puis « Chercher les photos »
+    $m2 = 'UPDATE users SET password = "' + (& "$programme\php\php.exe" -r 'echo password_hash("motdepasse1", PASSWORD_BCRYPT);') + '"'
+    Write-Host 'Boutique ouverte par le Setup'
+    & "$programme\php\php.exe" -d "extension_dir=$programme\php\ext" -r '(new PDO("sqlite:" . $argv[1]))->exec($argv[2]);' "$donnees\database.sqlite" $m2
+    Envoyer '/connexion' '/connexion' @{ email = 'gerant@boutique.cg'; password = 'motdepasse1' } | Out-Null
+    $r = Envoyer '/ma-boutique' '/ma-boutique/photos' @{ dossier = 'C:\dev\boutique é'; base = 'boutique' }
+    Write-Host ([regex]::Match($r.Content, '(?s)alert-(success|danger).*?</div>').Value -replace '<[^>]+>|\s+', ' ')
     # Seules les photos utilisées par un produit de la base sont attendues
     $sql = Get-Content sql\boutique.sql -Raw
     $anciennes = @((Get-ChildItem public\photos\produits -Filter *.jpg).Name | Where-Object { $sql.Contains($_) })

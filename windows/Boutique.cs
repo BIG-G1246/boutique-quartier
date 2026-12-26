@@ -90,7 +90,6 @@ class Serveur : IDisposable
         }
         File.Delete(FichierPort);
         File.WriteAllText(Journal, DateTime.Now + Environment.NewLine);
-        LierPhotos();
 
         Executer("artisan boutique:demarrer \"" + Sauvegardes + "\"", 180);
 
@@ -112,18 +111,6 @@ class Serveur : IDisposable
 
     public bool Arrete { get { return php == null || php.HasExited; } }
 
-    // Les photos restent avec les données : une mise à jour ou une désinstallation ne les efface pas
-    void LierPhotos()
-    {
-        string lien = Path.Combine(Projet, "public", "photos");
-        if (Directory.Exists(lien)) return;
-        ProcessStartInfo info = new ProcessStartInfo("cmd.exe", "/c mklink /J \"" + lien + "\" \"" + Path.Combine(Donnees, "photos") + "\"");
-        info.UseShellExecute = false;
-        info.CreateNoWindow = true;
-        using (Process p = Process.Start(info)) p.WaitForExit();
-        if (!Directory.Exists(lien)) throw new Exception("Le dossier des photos n'a pas pu être créé.");
-    }
-
     ProcessStartInfo Preparer(string arguments, string dossier)
     {
         ProcessStartInfo info = new ProcessStartInfo(Php, "-c \"" + Path.Combine(racine, "php", "php.ini") + "\" -d extension_dir=\"" + Path.Combine(racine, "php", "ext") + "\" " + arguments);
@@ -138,7 +125,8 @@ class Serveur : IDisposable
         Dictionary<string, string> reglages = new Dictionary<string, string> {
             { "APP_NAME", "Boutique de quartier" }, { "APP_ENV", "production" }, { "APP_DEBUG", "false" },
             { "APP_KEY", Cle() }, { "APP_LOCALE", "fr" }, { "APP_FALLBACK_LOCALE", "fr" },
-            { "BOUTIQUE_PC", "true" }, { "LARAVEL_STORAGE_PATH", Path.Combine(Donnees, "storage") },
+            { "BOUTIQUE_PC", "true" }, { "BOUTIQUE_PHOTOS", Path.Combine(Donnees, "photos") },
+            { "LARAVEL_STORAGE_PATH", Path.Combine(Donnees, "storage") },
             { "DB_CONNECTION", "sqlite" }, { "DB_DATABASE", Path.Combine(Donnees, "database.sqlite") },
             { "DB_TRANSACTION_MODE", "IMMEDIATE" }, { "DB_BUSY_TIMEOUT", "5000" },
             { "SESSION_DRIVER", "file" }, { "CACHE_STORE", "file" }, { "QUEUE_CONNECTION", "sync" },
