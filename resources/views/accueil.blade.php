@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('titre', __('Accueil'))
+@section('titre', __('Gérer son stock, ses ventes et ses crédits'))
 
 @section('contenu')
 @php

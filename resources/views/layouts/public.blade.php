@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('titre') · {{ config('app.name') }}</title>
+    @include('partials.referencement')
     @include('partials.assets')
 </head>
 <body class="d-flex flex-column min-vh-100">
@@ -64,10 +65,15 @@
                 @if (config('boutique.telephone')) <a href="tel:{{ preg_replace('/[^0-9+]/', '', config('boutique.telephone')) }}">{{ config('boutique.telephone') }}</a> @endif
             </div>
         </div>
+        <div class="liens-legaux">
+            <a href="{{ route('confidentialite') }}">{{ __('Confidentialité') }}</a>
+            <a href="{{ route('conditions') }}">{{ __('Conditions générales') }}</a>
+        </div>
         <div class="bas-de-page">{{ __('Projet de soutenance, IBanT.') }} {{ __('Fait au Congo-Brazzaville') }}, {{ date('Y') }}.</div>
     </div>
 </footer>
 
+@include('partials.cookies')
 @include('partials.scripts')
 </body>
 </html>
