@@ -42,6 +42,7 @@ Après la reprise, utilise seulement la nouvelle boutique. Les deux ne se parlen
   Le bouton **Voir les sauvegardes** ouvre le dossier. Copie de temps en temps la dernière sur une clé USB.
 - **Revenir à une copie :** arrête la boutique, ouvre `%LOCALAPPDATA%\BoutiqueDeQuartier` dans l'Explorateur,
   garde l'ancien `database.sqlite` sous un autre nom, copie la sauvegarde à cet endroit et nomme-la `database.sqlite`.
+- **Notifications et nouvelle version :** voir [NOTIFICATIONS.md](NOTIFICATIONS.md).
 - **Mettre à jour :** arrête la boutique, télécharge le nouveau Setup et ouvre-le. Tes données restent.
 - **Désinstaller :** Paramètres de Windows, puis Applications. Le programme part, tes données et tes photos restent.
 

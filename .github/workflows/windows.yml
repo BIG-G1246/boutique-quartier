@@ -55,3 +55,7 @@ jobs:
             --target "$GITHUB_SHA" --title "Setup pour PC (Windows)" \
             --notes "Ouvre ce fichier sur un PC Windows 10 ou 11 pour installer la boutique. Guide : INSTALLER_SUR_PC.md"
       - run: gh release upload application-pc Boutique-de-quartier-Setup.exe --clobber
+      # En dernier : les boutiques installées lisent ce fichier pour savoir qu'une nouvelle version existe
+      - run: |
+          echo "2.0.${{ github.run_number }}" > version.txt
+          gh release upload application-pc version.txt --clobber

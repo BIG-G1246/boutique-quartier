@@ -33,6 +33,7 @@ Get-ChildItem public -Force | Where-Object Name -ne 'photos' | Copy-Item -Destin
 Copy-Item artisan, composer.json paquet/app
 Get-ChildItem paquet/app/bootstrap/cache -Filter *.php | Remove-Item
 Copy-Item windows/routeur.php paquet
+Set-Content paquet/version.txt $Version -NoNewline   # comparé à la dernière version publiée
 
 # 3. Le programme de lancement, avec le compilateur C# fourni dans Windows
 & "$env:SystemRoot/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /codepage:65001 /target:winexe /platform:x64 `

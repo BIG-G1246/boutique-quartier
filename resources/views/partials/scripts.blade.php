@@ -9,7 +9,12 @@
     'utilisateur' => auth()->id(),
     'css'         => asset('css/ticket.css'),
     'nom'         => config('app.name'),
+    'alertes'     => auth()->check() ? \App\Services\Alertes::pour(auth()->user()) : [],
+    'surveiller'  => auth()->check() ? \App\Services\Alertes::adresse(auth()->user()) : null,
+    'parWindows'  => \App\Services\Alertes::surPc(request()),
+    'icone'       => asset('img/icone-192.png'),
     'textes'      => [
+        'a_refaire'   => __(':n produits à refaire'),
         'deconnexion' => __("Des ventes ne sont pas encore envoyées. Elles restent sur cet appareil et partiront à votre prochaine connexion. Se déconnecter ?"),
         'provisoire'  => __('Ticket provisoire'),
         'total'       => __('Total'),

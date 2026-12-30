@@ -20,6 +20,10 @@ return [
     // Vrai quand la boutique a été installée avec le Setup Windows (dossier windows/)
     'pc' => (bool) env('BOUTIQUE_PC', false),
 
+    // Donnés par Boutique.exe : sa clé pour lire les alertes, et le fichier où il note la nouvelle version
+    'cle_pc'           => env('BOUTIQUE_CLE_PC'),
+    'nouvelle_version' => env('BOUTIQUE_NOUVELLE_VERSION'),
+
     // Dossier des photos. Avec le Setup, elles sont rangées avec les données et servies par windows/routeur.php.
     'photos' => env('BOUTIQUE_PHOTOS') ?: public_path('photos'),
 

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'alertes.dart';
 import 'boutique.dart';
 import 'ecrans/accueil.dart';
 import 'ecrans/connexion.dart';
@@ -7,7 +8,14 @@ import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final boutique = Boutique();
+  final notifieur = NotifieurAndroid();
+  final boutique = Boutique(notifieur: notifieur);
+  try {
+    await notifieur.preparer();
+    await programmerSurveillance();
+  } catch (_) {
+    // Sans notifications, la boutique doit quand même s'ouvrir
+  }
   await boutique.demarrer();
   runApp(Application(boutique));
 }

@@ -1,7 +1,7 @@
 name: boutique_mobile
 description: "Application mobile de la Boutique de quartier"
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: ^3.14.4
@@ -15,6 +15,9 @@ dependencies:
   printing: ^6.0.0
   pdf: ^3.14.0
   cached_network_image: ^4.1.2
+  flutter_local_notifications: ^23.2.0
+  workmanager: ^0.10.11
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

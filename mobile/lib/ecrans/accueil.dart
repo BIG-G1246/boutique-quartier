@@ -4,6 +4,7 @@ import '../boutique.dart';
 import '../theme.dart';
 import 'chiffres.dart';
 import 'clients.dart';
+import 'cloche.dart';
 import 'vendre.dart';
 import 'ventes.dart';
 
@@ -17,6 +18,12 @@ class Accueil extends StatefulWidget {
 
 class _AccueilState extends State<Accueil> {
   int _page = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.boutique.notifieur?.demanderPermission();
+  }
 
   Future<void> _quitter() async {
     final b = widget.boutique;
@@ -54,6 +61,7 @@ class _AccueilState extends State<Accueil> {
       appBar: AppBar(
         title: Text(_page == 0 ? b.nom : pages[_page].$1),
         actions: [
+          Cloche(b),
           IconButton(tooltip: 'Se déconnecter', onPressed: _quitter, icon: const Icon(Icons.logout)),
         ],
       ),

@@ -19,7 +19,9 @@
     <div class="app-main">
         <header class="barre-mobile d-lg-none">
             @include('partials.logo', ['taille' => 36]) {{ config('app.name') }}
+            @include('partials.cloche')
         </header>
+        <div class="barre-haut d-none d-lg-flex no-print">@include('partials.cloche')</div>
 
         <main class="contenu">
             <div class="etat-reseau reseau" role="status"><i class="bi bi-wifi-off"></i><span>{{ __('Hors ligne. Vous pouvez continuer à vendre : les chiffres affichés datent de votre dernière visite.') }}</span></div>

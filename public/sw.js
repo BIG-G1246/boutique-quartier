@@ -15,6 +15,18 @@ self.addEventListener('activate', e => {
         .then(() => self.clients.claim()));
 });
 
+// Toucher une notification ramène à la boutique, sur la page concernée
+self.addEventListener('notificationclick', e => {
+    e.notification.close();
+    const adresse = e.notification.data?.adresse || self.registration.scope;
+    e.waitUntil(self.clients.matchAll({ type: 'window' }).then(async pages => {
+        const page = pages.find(p => 'navigate' in p);
+        if (!page) return self.clients.openWindow(adresse);
+        await page.focus();
+        return page.navigate(adresse);
+    }).catch(() => self.clients.openWindow(adresse)));
+});
+
 self.addEventListener('fetch', e => {
     const requete = e.request;
     const url = new URL(requete.url);

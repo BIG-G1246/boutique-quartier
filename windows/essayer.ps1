@@ -5,6 +5,9 @@ $ProgressPreference = 'SilentlyContinue'
 $programme = 'C:\Essai é\Boutique de quartier'
 $env:LOCALAPPDATA = 'C:\Données de Gédéon'
 $donnees = "$env:LOCALAPPDATA\BoutiqueDeQuartier"
+# Une fausse annonce de nouvelle version, lue par Boutique.exe en mode essai
+Set-Content C:\version-essai.txt '99.0.1'
+$env:BOUTIQUE_ESSAI_VERSION = 'file:///C:/version-essai.txt'
 New-Item $env:LOCALAPPDATA -ItemType Directory -Force | Out-Null
 
 function Verifier($condition, $texte) {
@@ -58,6 +61,14 @@ try {
 
     $r = Envoyer '/ventes/creer' '/ventes' @{ type_paiement = 'comptant'; mode_paiement = 'especes'; 'lignes[0][produit_id]' = 1; 'lignes[0][quantite]' = 2 }
     Verifier ((Page '/ventes/1/ticket').Content -match 'Chez Gédéon') 'une vente donne un ticket'
+
+    # Boutique.exe note dans son journal chaque notification Windows qu'il montre
+    Envoyer '/produits/1/stock' '/produits/1/stock' @{ type = 'inventaire'; quantite = 0 } | Out-Null
+    for ($i = 0; $i -lt 20 -and (Get-Content "$donnees\journal.txt" -Raw) -notmatch 'épuisé'; $i++) { Start-Sleep 1 }
+    $journal = Get-Content "$donnees\journal.txt" -Raw
+    Verifier ($journal -match 'Notification : .*à refaire.*épuisé') 'un produit épuisé donne une notification'
+    Verifier ($journal -match 'Nouvelle version disponible') 'une nouvelle version donne une notification'
+    Verifier ((Page '/tableau-de-bord').Content -match '99\.0\.1') 'la cloche propose la nouvelle version'
     Fermer
 
     # La première version rangeait les photos derrière un lien : la mise à jour doit le retirer sans toucher aux photos
