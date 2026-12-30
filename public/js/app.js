@@ -122,8 +122,27 @@ function imprimerProvisoire(v) {
 /* Menu qui se replie, choix gardé en mémoire */
 document.getElementById('replier')?.addEventListener('click', () => {
     const replie = document.documentElement.classList.toggle('menu-replie');
-    try { localStorage.setItem('menu', replie ? 'replie' : 'ouvert'); } catch (e) {}
+    try { if (localStorage.getItem('cookies') !== 'refuse') localStorage.setItem('menu', replie ? 'replie' : 'ouvert'); } catch (e) {}
 });
+
+/* Bandeau cookies : « Refuser » empêche de retenir les préférences, jamais la connexion ni les ventes en attente */
+(() => {
+    const bandeau = document.getElementById('bandeau-cookies');
+    if (!bandeau) return;
+    let choix = null;
+    try { choix = localStorage.getItem('cookies'); } catch (e) {}
+    bandeau.hidden = choix !== null;
+    bandeau.addEventListener('click', e => {
+        const bouton = e.target.closest('[data-cookies]');
+        if (!bouton) return;
+        try {
+            localStorage.setItem('cookies', bouton.dataset.cookies);
+            if (bouton.dataset.cookies === 'refuse') localStorage.removeItem('menu');
+        } catch (e) {}
+        bandeau.hidden = true;
+    });
+    document.querySelector('[data-cookies-gerer]')?.addEventListener('click', () => { bandeau.hidden = false; });
+})();
 
 /* Sur téléphone, les tableaux deviennent des fiches : chaque case reçoit le nom de sa colonne */
 document.querySelectorAll('.contenu .table:not([data-colonnes])').forEach(table => {

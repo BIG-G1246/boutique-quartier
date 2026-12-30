@@ -13,12 +13,18 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\EquipeController;
 use App\Http\Controllers\FournisseurController;
 use App\Http\Controllers\RapportController;
+use App\Http\Controllers\ReferencementController;
 use App\Http\Controllers\ReglageController;
 use App\Http\Controllers\StockController;
 use App\Http\Middleware\CompteActif;
 
 // Page d'accueil publique
 Route::view('/', 'accueil')->name('accueil');
+
+Route::view('/confidentialite', 'legal.confidentialite')->name('confidentialite');
+Route::view('/conditions', 'legal.conditions')->name('conditions');
+Route::get('/robots.txt', [ReferencementController::class, 'robots']);
+Route::get('/sitemap.xml', [ReferencementController::class, 'sitemap'])->name('sitemap');
 
 // Changement de langue (français / lingala)
 Route::get('/langue/{locale}', function (string $locale) {

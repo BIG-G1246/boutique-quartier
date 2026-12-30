@@ -8,6 +8,9 @@ return [
     // Vrai chez un hébergeur qui reçoit les visites en https, puis les transmet à Laravel en http
     'derriere_proxy' => (bool) env('DERRIERE_PROXY', false),
 
+    // Renvoie toute visite http vers https. Suit le réglage précédent, sauf si FORCER_HTTPS est donné.
+    'forcer_https' => (bool) env('FORCER_HTTPS', env('DERRIERE_PROXY', false)),
+
     // Imprimés sur le ticket (vide : pas affiché). Le gérant peut les changer dans « Ma boutique ».
     'adresse'   => env('BOUTIQUE_ADRESSE'),
     'telephone' => env('BOUTIQUE_TELEPHONE'),

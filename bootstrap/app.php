@@ -12,6 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(\App\Http\Middleware\ForcerHttps::class);
         $middleware->append(\App\Http\Middleware\ChargerReglages::class);
         $middleware->web(append: [\App\Http\Middleware\SetLocale::class, \App\Http\Middleware\PremierDemarrage::class]);
         // Une personne déjà connectée qui ouvre la page de connexion va sur sa page de départ

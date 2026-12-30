@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>@yield('titre') · {{ config('app.name') }}</title>
+    <meta name="robots" content="noindex">
     @include('partials.assets')
 </head>
 <body>

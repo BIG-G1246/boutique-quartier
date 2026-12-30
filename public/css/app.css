@@ -250,8 +250,8 @@ form.carte.p-4 { padding: clamp(1rem, .5rem + 2vw, 2rem) !important; }
 .etape-numero::after { content: ""; flex: 1; height: 2px; background: var(--brume-300); }
 .bloc-cta { border-radius: var(--rayon-l); padding: clamp(2rem, 1rem + 5vw, 4.5rem); background: var(--nuit-800); color: var(--blanc); }
 .pied-public { background: var(--nuit-900); color: var(--nuit-300); }
-.pied-public .row a { display: block; width: fit-content; padding: .35rem 0; color: var(--nuit-300); text-decoration: none; }
-.pied-public .row a:hover { color: var(--blanc); text-decoration: underline; }
+.pied-public .row a, .pied-public .liens-legaux a { display: block; width: fit-content; padding: .35rem 0; color: var(--nuit-300); text-decoration: none; }
+.pied-public .row a:hover, .pied-public .liens-legaux a:hover { color: var(--blanc); text-decoration: underline; }
 .titre-pied { margin-bottom: 1rem; font-size: 1.05rem; font-weight: 650; color: var(--blanc); }
 .bas-de-page { margin-top: 3rem; padding-top: 1.4rem; border-top: 1px solid var(--nuit-800); font-size: .9rem; }
 
@@ -334,3 +334,11 @@ section[id] { scroll-margin-top: 64px; }
     .carte { box-shadow: none; border: 1px solid #ddd; }
     * { animation: none !important; }
 }
+
+/* ---------- Pages légales et cookies ---------- */
+.legal { max-width: 74ch; }
+.legal h2 { font-size: 1.3rem; margin: 2.4rem 0 .75rem; }
+.legal li { margin-bottom: .4rem; }
+.liens-legaux { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: 2.5rem; }
+.bandeau-cookies { position: fixed; z-index: 1050; inset: auto 1rem 1rem; max-width: 860px; margin-inline: auto; padding: 1.1rem 1.3rem; display: flex; align-items: center; gap: 1.25rem; background: var(--blanc); color: var(--nuit-900); border-radius: var(--rayon-s); box-shadow: 0 12px 40px rgb(5 15 56 / .28); }
+@media (max-width: 767px) { .bandeau-cookies { flex-direction: column; align-items: stretch; } .bandeau-cookies .btn { flex: 1; } }

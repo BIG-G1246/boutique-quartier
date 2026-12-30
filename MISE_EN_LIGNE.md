@@ -64,6 +64,11 @@ Dans **Web > Sites**, modifie le site `NOM.alwaysdata.net` :
 
 Ouvre `https://NOM.alwaysdata.net`. Vérifie aussi que `https://NOM.alwaysdata.net/.env` affiche « page introuvable ».
 
+Le site renvoie aussi tout seul les visites `http` vers `https`. Relis enfin les liens **Confidentialité** et
+**Conditions générales**, en bas de l'accueil : ils reprennent l'adresse et le téléphone écrits dans **Ma boutique**.
+
+Pour que Google trouve le site plus vite, tu peux donner `https://NOM.alwaysdata.net/sitemap.xml` à Google Search Console.
+
 ## 6. Le téléphone
 
 Dans l'application, écris `NOM.alwaysdata.net` comme adresse, puis l'e-mail et le nouveau mot de passe.
