@@ -25,10 +25,12 @@ class FauxServeur {
   bool reseau = true;
   int stock = 10;
   String? refus;
+  (int, String)? panne; // réponse d'un serveur en pleine mise à jour, ou d'un Wi-Fi public
   final Map<String, Map<String, dynamic>> recues = {};
 
   late final client = MockClient((r) async {
     if (!reseau) throw http.ClientException('coupé');
+    if (panne case (final code, final corps)) return http.Response(corps, code);
     http.Response json(Object o, [int code = 200]) =>
         http.Response(jsonEncode(o), code, headers: {'content-type': 'application/json; charset=utf-8'});
     final chemin = r.url.path.split('/api/').last;
@@ -155,6 +157,38 @@ void main() {
       ..refus = 'Stock insuffisant';
     await b.actualiser();
     expect(b.attente.single.refus, 'Stock insuffisant');
+  });
+
+  test('pendant une mise à jour de la boutique, la vente attend puis part', () async {
+    final b = await ouvrir();
+    await b.connecter('boutique', 'awa@boutique.cg', 'x');
+    for (final panne in [(503, '<html>Mise à jour</html>'), (200, '<html>Wi-Fi public</html>'), (404, '{"message":"absent"}'), (429, '{}')]) {
+      serveur.panne = panne;
+      b.changer(b.produits.first, 1);
+      await b.vendre();
+      await b.actualiser();
+      expect(b.attente.single.refus, isNull, reason: '$panne');
+      serveur.panne = null;
+      await b.actualiser();
+      expect(b.attente, isEmpty, reason: '$panne');
+    }
+    expect(serveur.recues, hasLength(4));
+  });
+
+  test('des données laissées par une autre version ne bloquent pas l\'ouverture', () async {
+    final bonne = Vente(reference: 'r1', date: DateTime(2026), lignes: [Ligne('Riz', 1, 1000, produitId: 7)], total: 1000, credit: false, vendeur: 'Awa', vendeurId: 1);
+    SharedPreferences.setMockInitialValues({
+      'utilisateur': '{"id":1,"nom":"Awa","gerant":false}',
+      'boutique': '{"inconnu":true}',
+      'attente': jsonEncode([{'autre': 'format'}, bonne.json()]),
+    });
+    FlutterSecureStorage.setMockInitialValues({'jeton': 'abc'});
+    serveur.reseau = false;
+    final b = await ouvrir();
+    await pumpEventQueue();
+    expect(b.connecte, isTrue);
+    expect(b.attente.single.reference, 'r1');
+    expect((await SharedPreferences.getInstance()).getStringList('attente_illisible')!.single, contains('autre'));
   });
 
   test('un refus immédiat garde le panier', () async {

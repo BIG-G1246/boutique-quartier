@@ -44,6 +44,11 @@ Après la reprise, utilise seulement la nouvelle boutique. Les deux ne se parlen
   garde l'ancien `database.sqlite` sous un autre nom, copie la sauvegarde à cet endroit et nomme-la `database.sqlite`.
 - **Notifications et nouvelle version :** voir [NOTIFICATIONS.md](NOTIFICATIONS.md).
 - **Mettre à jour :** arrête la boutique, télécharge le nouveau Setup et ouvre-le. Tes données restent.
+  La base est d'abord mise à jour sur une copie. Si la mise à jour échoue, ta base n'est pas touchée.
+- **Remettre la version d'avant :** télécharge `Boutique-de-quartier-Setup-precedent.exe` sur
+  [cette page](https://github.com/BIG-G1246/boutique-quartier/releases/tag/application-pc) et ouvre-le.
+- **Données abîmées** (coupure de courant) : la boutique reprend seule la dernière bonne sauvegarde et te prévient sur
+  le tableau de bord. Le fichier abîmé est gardé sous le nom `database-abimee-...`.
 - **Désinstaller :** Paramètres de Windows, puis Applications. Le programme part, tes données et tes photos restent.
 
 ## PC, XAMPP et boutique en ligne

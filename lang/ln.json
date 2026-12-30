@@ -585,5 +585,6 @@
   "Les notifications sont bloquées. Autorisez-les dans les réglages du navigateur.": "Bayebisi ekangami. Pesa nzela na réglages ya navigateur.",
   "Nouvelle version disponible": "Version ya sika ezali",
   "Téléchargez le fichier, arrêtez la boutique, puis ouvrez-le. Vos données restent.": "Zwa fichier, kanga boutique, na nsima fungola yango. Makambo na yo ekotikala.",
-  "Télécharger": "Kozwa"
+  "Télécharger": "Kozwa",
+  "Le fichier des données était abîmé. La boutique a repris la sauvegarde du :date : vérifiez vos dernières ventes.": "Fichier ya makambo ebebaki. Boutique ezongisi oyo ebombamaki na :date: talá lisusu botɛki na yo ya nsuka."
 }

@@ -73,6 +73,9 @@ try {
 
     # La première version rangeait les photos derrière un lien : la mise à jour doit le retirer sans toucher aux photos
     New-Item "$programme\app\public\photos" -ItemType Junction -Target "$donnees\photos" | Out-Null
+    # La base redevient celle d'une version plus ancienne, sans la caisse : la nouvelle version doit la compléter
+    $ancienne = 'DROP TABLE clotures; DROP TABLE depenses; DELETE FROM migrations WHERE migration LIKE "%depenses_et_clotures%"'
+    & "$programme\php\php.exe" -d "extension_dir=$programme\php\ext" -r '(new PDO("sqlite:" . $argv[1]))->exec($argv[2]);' "$donnees\database.sqlite" $ancienne
     Installer   # par-dessus : c'est une mise à jour
     Verifier (-not (Test-Path "$programme\app\public\photos")) "l'ancien lien des photos est retiré"
     Ouvrir
@@ -81,6 +84,8 @@ try {
     Envoyer '/connexion' '/connexion' @{ email = 'Gerant@essai.cg'; password = 'motdepasse1' } | Out-Null
     Verifier ((Page '/ventes/1/ticket').Content -match 'Chez Gédéon') 'la vente est toujours là après une mise à jour'
     Verifier ((Page $photo).StatusCode -eq 200) 'les photos aussi'
+    Verifier ((Page '/caisse').StatusCode -eq 200) "la base d'une ancienne version est mise à jour"
+    Verifier (-not (Test-Path "$donnees\database.sqlite.nouvelle")) 'la copie de travail a pris la place de la base'
     Fermer
 
     Start-Process "$programme\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait

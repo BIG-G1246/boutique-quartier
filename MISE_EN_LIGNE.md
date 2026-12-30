@@ -88,7 +88,13 @@ Après chaque pull request fusionnée, ouvre le terminal du serveur et tape :
 bash boutique/deploiement/en-ligne.sh
 ```
 
-Le script voit que la boutique est déjà installée : il prend la nouvelle version et garde tes données.
+Le script voit que la boutique est déjà installée. Il fait les choses dans cet ordre :
+
+1. il met le site en pause et copie la base dans `~/sauvegardes-boutique` (les 10 dernières copies sont gardées) ;
+2. il prend la nouvelle version et complète la base ;
+3. il vérifie que le site répond.
+
+Si une étape échoue, il remet tout seul l'ancienne version et l'ancienne base. Le site remarche comme avant.
 
 ## Attention : le PC et le site sont deux boutiques séparées
 

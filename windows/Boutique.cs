@@ -165,7 +165,9 @@ class Serveur : IDisposable
             p.BeginErrorReadLine();
             if (!p.WaitForExit(secondes * 1000)) { p.Kill(); throw new Exception("La préparation des données est trop longue."); }
             p.WaitForExit();   // laisse arriver les dernières lignes
-            if (p.ExitCode != 0) throw new Exception("La préparation des données a échoué.");
+            if (p.ExitCode != 0) throw new Exception("La préparation des données a échoué. La boutique n'a rien changé.\n"
+                + "Si vous venez d'installer une nouvelle version, vous pouvez remettre l'ancienne, « Setup-precedent », depuis cette page :\n"
+                + "https://github.com/BIG-G1246/boutique-quartier/releases/tag/application-pc");
         }
     }
 
