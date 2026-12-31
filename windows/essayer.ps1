@@ -5,6 +5,9 @@ $ProgressPreference = 'SilentlyContinue'
 $programme = 'C:\Essai é\Boutique de quartier'
 $env:LOCALAPPDATA = 'C:\Données de Gédéon'
 $donnees = "$env:LOCALAPPDATA\BoutiqueDeQuartier"
+# Une fausse annonce de nouvelle version, lue par Boutique.exe en mode essai
+Set-Content C:\version-essai.txt '99.0.1'
+$env:BOUTIQUE_ESSAI_VERSION = 'file:///C:/version-essai.txt'
 New-Item $env:LOCALAPPDATA -ItemType Directory -Force | Out-Null
 
 function Verifier($condition, $texte) {
@@ -58,10 +61,21 @@ try {
 
     $r = Envoyer '/ventes/creer' '/ventes' @{ type_paiement = 'comptant'; mode_paiement = 'especes'; 'lignes[0][produit_id]' = 1; 'lignes[0][quantite]' = 2 }
     Verifier ((Page '/ventes/1/ticket').Content -match 'Chez Gédéon') 'une vente donne un ticket'
+
+    # Boutique.exe note dans son journal chaque notification Windows qu'il montre
+    Envoyer '/produits/1/stock' '/produits/1/stock' @{ type = 'inventaire'; quantite = 0 } | Out-Null
+    for ($i = 0; $i -lt 20 -and (Get-Content "$donnees\journal.txt" -Raw) -notmatch 'épuisé'; $i++) { Start-Sleep 1 }
+    $journal = Get-Content "$donnees\journal.txt" -Raw
+    Verifier ($journal -match 'Notification : .*à refaire.*épuisé') 'un produit épuisé donne une notification'
+    Verifier ($journal -match 'Nouvelle version disponible') 'une nouvelle version donne une notification'
+    Verifier ((Page '/tableau-de-bord').Content -match '99\.0\.1') 'la cloche propose la nouvelle version'
     Fermer
 
     # La première version rangeait les photos derrière un lien : la mise à jour doit le retirer sans toucher aux photos
     New-Item "$programme\app\public\photos" -ItemType Junction -Target "$donnees\photos" | Out-Null
+    # La base redevient celle d'une version plus ancienne, sans la caisse : la nouvelle version doit la compléter
+    $ancienne = 'DROP TABLE clotures; DROP TABLE depenses; DELETE FROM migrations WHERE migration LIKE "%depenses_et_clotures%"'
+    & "$programme\php\php.exe" -d "extension_dir=$programme\php\ext" -r '(new PDO("sqlite:" . $argv[1]))->exec($argv[2]);' "$donnees\database.sqlite" $ancienne
     Installer   # par-dessus : c'est une mise à jour
     Verifier (-not (Test-Path "$programme\app\public\photos")) "l'ancien lien des photos est retiré"
     Ouvrir
@@ -70,6 +84,8 @@ try {
     Envoyer '/connexion' '/connexion' @{ email = 'Gerant@essai.cg'; password = 'motdepasse1' } | Out-Null
     Verifier ((Page '/ventes/1/ticket').Content -match 'Chez Gédéon') 'la vente est toujours là après une mise à jour'
     Verifier ((Page $photo).StatusCode -eq 200) 'les photos aussi'
+    Verifier ((Page '/caisse').StatusCode -eq 200) "la base d'une ancienne version est mise à jour"
+    Verifier (-not (Test-Path "$donnees\database.sqlite.nouvelle")) 'la copie de travail a pris la place de la base'
     Fermer
 
     Start-Process "$programme\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait

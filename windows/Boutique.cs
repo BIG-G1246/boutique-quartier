@@ -63,6 +63,9 @@ class Serveur : IDisposable
 
     public string Sauvegardes { get { return Path.Combine(Donnees, "sauvegardes"); } }
     public string FichierPort { get { return Path.Combine(Donnees, "port.txt"); } }
+    public string FichierVersion { get { return Path.Combine(Donnees, "nouvelle-version.txt"); } }
+    public readonly string ClePc = Guid.NewGuid().ToString("N");   // change à chaque ouverture
+    public string Racine { get { return racine; } }
     public string Journal { get { return Path.Combine(Donnees, "journal.txt"); } }
     public string Adresse { get { return "http://127.0.0.1:" + Port; } }
     string Php { get { return Path.Combine(racine, "php", "php.exe"); } }
@@ -130,6 +133,7 @@ class Serveur : IDisposable
             { "DB_CONNECTION", "sqlite" }, { "DB_DATABASE", Path.Combine(Donnees, "database.sqlite") },
             { "DB_TRANSACTION_MODE", "IMMEDIATE" }, { "DB_BUSY_TIMEOUT", "5000" },
             { "SESSION_DRIVER", "file" }, { "CACHE_STORE", "file" }, { "QUEUE_CONNECTION", "sync" },
+            { "BOUTIQUE_CLE_PC", ClePc }, { "BOUTIQUE_NOUVELLE_VERSION", FichierVersion },
             { "LOG_CHANNEL", "daily" }, { "LOG_LEVEL", "error" }
         };
         foreach (KeyValuePair<string, string> r in reglages) info.EnvironmentVariables[r.Key] = r.Value;
@@ -161,7 +165,9 @@ class Serveur : IDisposable
             p.BeginErrorReadLine();
             if (!p.WaitForExit(secondes * 1000)) { p.Kill(); throw new Exception("La préparation des données est trop longue."); }
             p.WaitForExit();   // laisse arriver les dernières lignes
-            if (p.ExitCode != 0) throw new Exception("La préparation des données a échoué.");
+            if (p.ExitCode != 0) throw new Exception("La préparation des données a échoué. La boutique n'a rien changé.\n"
+                + "Si vous venez d'installer une nouvelle version, vous pouvez remettre l'ancienne, « Setup-precedent », depuis cette page :\n"
+                + "https://github.com/BIG-G1246/boutique-quartier/releases/tag/application-pc");
         }
     }
 
@@ -173,6 +179,12 @@ class Serveur : IDisposable
             dernieresLignes.Enqueue(e.Data);
             if (dernieresLignes.Count > 60) dernieresLignes.Dequeue();
         }
+    }
+
+    public void NoterNotification(string titre, string texte)
+    {
+        try { File.AppendAllText(Journal, "Notification : " + titre + " | " + texte.Replace("\n", ", ") + Environment.NewLine); }
+        catch (IOException) { }
     }
 
     public void EcrireJournal(Exception erreur)
@@ -311,6 +323,108 @@ static class Navigateur
     }
 }
 
+// Surveille le stock et les nouvelles versions, en dehors de la fenêtre pour ne jamais la bloquer
+class Surveillant
+{
+    const string Publication = "https://github.com/BIG-G1246/boutique-quartier/releases/download/application-pc/";
+    public const string Setup = Publication + "Boutique-de-quartier-Setup.exe";
+
+    readonly Serveur serveur;
+    readonly bool test;
+    readonly Action<string, string, string> prevenir;   // titre, texte, adresse à ouvrir
+    readonly string fichierVues;
+    DateTime prochaineVersion = DateTime.MinValue;
+    string versionSignalee = "";
+
+    public Surveillant(Serveur serveur, bool test, Action<string, string, string> prevenir)
+    {
+        this.serveur = serveur;
+        this.test = test;
+        this.prevenir = prevenir;
+        fichierVues = Path.Combine(serveur.Donnees, "alertes-vues.txt");
+    }
+
+    public void Demarrer()
+    {
+        Thread t = new Thread(delegate()
+        {
+            while (true)
+            {
+                // Une panne de réseau ou un fichier occupé : on réessaie au tour suivant
+                try { VerifierStock(); } catch (Exception) { }
+                try { VerifierVersion(); } catch (Exception) { }
+                Thread.Sleep(test ? 3000 : 30000);
+            }
+        });
+        t.IsBackground = true;
+        t.Start();
+    }
+
+    static string Lire(string adresse, string cle)
+    {
+        WebRequest demande = WebRequest.Create(adresse);
+        demande.Timeout = 15000;
+        if (cle != null) { demande.Proxy = null; demande.Headers["X-Boutique-Pc"] = cle; }
+        using (WebResponse reponse = demande.GetResponse())
+        using (StreamReader lecteur = new StreamReader(reponse.GetResponseStream(), Encoding.UTF8)) return lecteur.ReadToEnd();
+    }
+
+    void VerifierStock()
+    {
+        Dictionary<string, string> vues = new Dictionary<string, string>();
+        if (File.Exists(fichierVues))
+        {
+            foreach (string ligne in File.ReadAllLines(fichierVues))
+            {
+                string[] v = ligne.Split('\t');
+                if (v.Length == 2) vues[v[0]] = v[1];
+            }
+        }
+
+        List<string> neuves = new List<string>(), etats = new List<string>();
+        foreach (string ligne in Lire(serveur.Adresse + "/api/pc/alertes", serveur.ClePc).Split('\n'))
+        {
+            string[] a = ligne.Split('\t');   // numéro, état, nom
+            if (a.Length != 3) continue;
+            etats.Add(a[0] + "\t" + a[1]);
+            string avant;
+            // Nouveau : pas encore signalé, ou bas la dernière fois et maintenant épuisé
+            if (!vues.TryGetValue(a[0], out avant) || (avant == "bas" && a[1] == "epuise"))
+                neuves.Add(a[2] + (a[1] == "epuise" ? " : épuisé" : " : stock bas"));
+        }
+        File.WriteAllLines(fichierVues, etats.ToArray());
+        if (neuves.Count == 0) return;
+
+        string texte = string.Join("\n", neuves.GetRange(0, Math.Min(4, neuves.Count)).ToArray()) + (neuves.Count > 4 ? "\n..." : "");
+        prevenir(neuves.Count == 1 ? "Produit à refaire" : neuves.Count + " produits à refaire", texte, serveur.Adresse + "/produits");
+    }
+
+    void VerifierVersion()
+    {
+        if (DateTime.Now < prochaineVersion) return;
+        prochaineVersion = DateTime.Now.AddMinutes(30);   // sans Internet, on réessaie dans une demi-heure
+        Version installee = new Version(File.ReadAllText(Path.Combine(serveur.Racine, "version.txt")).Trim());
+
+        // Après une mise à jour, l'ancienne annonce ne vaut plus rien
+        Version connue;
+        if (File.Exists(serveur.FichierVersion)
+            && (!Version.TryParse(File.ReadAllText(serveur.FichierVersion).Trim(), out connue) || connue <= installee)) File.Delete(serveur.FichierVersion);
+
+        string adresse = test ? Environment.GetEnvironmentVariable("BOUTIQUE_ESSAI_VERSION") : null;
+        ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;   // TLS 1.2, exigé par GitHub
+        Version publiee;
+        if (!Version.TryParse(Lire(adresse ?? Publication + "version.txt", null).Trim(), out publiee)) return;
+        prochaineVersion = DateTime.Now.AddHours(6);
+        if (publiee <= installee) return;
+
+        File.WriteAllText(serveur.FichierVersion, publiee.ToString());
+        if (versionSignalee == publiee.ToString()) return;
+        versionSignalee = publiee.ToString();
+        if (!test) Thread.Sleep(8000);   // laisse lire la notification du stock
+        prevenir("Nouvelle version disponible", "Version " + publiee + ". Cliquez ici pour la télécharger, arrêtez la boutique, puis ouvrez le fichier.", Setup);
+    }
+}
+
 class Fenetre : Form
 {
     readonly Serveur serveur;
@@ -318,6 +432,8 @@ class Fenetre : Form
     readonly Label etat = new Label();
     readonly Button ouvrir, telephone, sauvegardes, arreter;
     readonly System.Windows.Forms.Timer surveillance = new System.Windows.Forms.Timer();
+    readonly NotifyIcon notification = new NotifyIcon();
+    string adresseNotification;
     bool prete, enErreur;
     public int CodeSortie { get; private set; }
 
@@ -347,6 +463,11 @@ class Fenetre : Form
         telephone = Bouton("Connecter un téléphone", 134, delegate { MontrerAdresses(); });
         sauvegardes = Bouton("Voir les sauvegardes", 184, delegate { Process.Start("explorer.exe", "\"" + serveur.Sauvegardes + "\""); });
         arreter = Bouton("Arrêter la boutique", 234, delegate { Close(); });
+
+        notification.Icon = Icon;
+        notification.Text = "Boutique de quartier";
+        notification.BalloonTipClicked += delegate { if (adresseNotification != null) Process.Start(adresseNotification); };
+        notification.DoubleClick += delegate { if (prete) Navigateur.Ouvrir(serveur.Adresse); };
 
         surveillance.Interval = 3000;
         surveillance.Tick += delegate
@@ -389,7 +510,24 @@ class Fenetre : Form
         etat.Text = "La boutique est ouverte. Gardez cette fenêtre pendant que vous travaillez.";
         ouvrir.Enabled = telephone.Enabled = sauvegardes.Enabled = arreter.Enabled = true;
         surveillance.Start();
+        notification.Visible = true;
+        new Surveillant(serveur, test, Prevenir).Demarrer();
         if (!test) Navigateur.Ouvrir(serveur.Adresse);
+    }
+
+    // Appelé par le surveillant : la notification doit partir de la fenêtre
+    void Prevenir(string titre, string texte, string adresse)
+    {
+        serveur.NoterNotification(titre, texte);
+        try
+        {
+            BeginInvoke((MethodInvoker)delegate
+            {
+                adresseNotification = adresse;
+                notification.ShowBalloonTip(10000, titre, texte, ToolTipIcon.Info);
+            });
+        }
+        catch (InvalidOperationException) { }   // fenêtre déjà fermée
     }
 
     void Echouer(Exception erreur)
@@ -435,7 +573,7 @@ class Fenetre : Form
 
     protected override void Dispose(bool tout)
     {
-        if (tout) { surveillance.Dispose(); serveur.Dispose(); }
+        if (tout) { surveillance.Dispose(); notification.Dispose(); serveur.Dispose(); }
         base.Dispose(tout);
     }
 }

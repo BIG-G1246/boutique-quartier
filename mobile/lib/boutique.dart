@@ -7,6 +7,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'alertes.dart';
+
 class Produit {
   Produit(Map<String, dynamic> j)
     : id = j['id'],
@@ -133,13 +135,14 @@ class HorsLigne implements Exception {
 
 /// Toutes les données de l'application, et les échanges avec le serveur Laravel.
 class Boutique extends ChangeNotifier {
-  Boutique({http.Client? client, this.coffre = const FlutterSecureStorage()}) : _http = client ?? http.Client();
+  Boutique({http.Client? client, this.coffre = const FlutterSecureStorage(), this.notifieur}) : _http = client ?? http.Client();
 
   final http.Client _http;
   final FlutterSecureStorage coffre; // zone chiffrée du téléphone, pour le jeton
+  final Notifieur? notifieur;
   late SharedPreferences _memoire;
   String? _jeton;
-  Timer? _minuteur;
+  Timer? _minuteur, _surveillance;
   bool _envoi = false;
 
   String serveur = '';
@@ -152,6 +155,7 @@ class Boutique extends ChangeNotifier {
   List<Client> clients = [];
   List<Vente> ventes = [], attente = [];
   Map<String, dynamic>? chiffres;
+  String? nouvelleVersion; // plus récente que cette application
   final Map<int, int> panier = {}; // numéro du produit -> quantité
 
   bool get connecte => _jeton != null;
@@ -161,7 +165,7 @@ class Boutique extends ChangeNotifier {
   Future<void> demarrer() async {
     _memoire = await SharedPreferences.getInstance();
     serveur = _memoire.getString('serveur') ?? '';
-    attente = [for (final v in jsonDecode(_memoire.getString('attente') ?? '[]')) Vente.json(v)];
+    await _lireAttente();
     try {
       _jeton = await coffre.read(key: 'jeton');
     } catch (_) {
@@ -172,18 +176,45 @@ class Boutique extends ChangeNotifier {
     if (_jeton != null) {
       _lireUtilisateur(jsonDecode(u!));
       final donnees = _memoire.getString('boutique'), anciennes = _memoire.getString('ventes');
-      if (donnees != null) _lireBoutique(jsonDecode(donnees));
-      if (anciennes != null) ventes = [for (final v in jsonDecode(anciennes)) Vente.json(v)];
-      unawaited(actualiser());
+      try {
+        if (donnees != null) _lireBoutique(jsonDecode(donnees));
+        if (anciennes != null) ventes = [for (final v in jsonDecode(anciennes)) Vente.json(v)];
+      } catch (_) {
+        // Copie laissée par une autre version de l'application : le serveur la redonnera
+      }
+      unawaited(actualiser().then((_) => surveiller()));
     }
+    _surveillance = Timer.periodic(const Duration(minutes: 1), (_) => surveiller());
     _minuteur = Timer.periodic(const Duration(seconds: 20), (_) {
       if (connecte && (!enLigne || attente.any((v) => v.refus == null))) actualiser();
     });
   }
 
+  /// Une vente illisible n'empêche pas l'application de s'ouvrir, et n'est jamais effacée : elle est mise de côté.
+  Future<void> _lireAttente() async {
+    final texte = _memoire.getString('attente') ?? '[]';
+    attente = [];
+    var illisible = false;
+    try {
+      for (final v in jsonDecode(texte)) {
+        try {
+          attente.add(Vente.json(v));
+        } catch (_) {
+          illisible = true;
+        }
+      }
+    } catch (_) {
+      illisible = true;
+    }
+    if (!illisible) return;
+    await _memoire.setStringList('attente_illisible', [...?_memoire.getStringList('attente_illisible'), texte]);
+    await _garderAttente();
+  }
+
   @override
   void dispose() {
     _minuteur?.cancel();
+    _surveillance?.cancel();
     super.dispose();
   }
 
@@ -196,6 +227,7 @@ class Boutique extends ChangeNotifier {
     await _memoire.setString('serveur', serveur);
     await _memoire.setString('utilisateur', jsonEncode(r['utilisateur']));
     await actualiser();
+    unawaited(surveiller());
   }
 
   Future<void> deconnecter() async {
@@ -216,7 +248,7 @@ class Boutique extends ChangeNotifier {
     chiffres = null;
     panier.clear();
     await coffre.delete(key: 'jeton');
-    for (final cle in ['utilisateur', 'boutique', 'ventes']) {
+    for (final cle in ['utilisateur', 'boutique', 'ventes', 'alertes_vues']) {
       await _memoire.remove(cle);
     }
     notifyListeners();
@@ -262,6 +294,8 @@ class Boutique extends ChangeNotifier {
     try {
       j = jsonDecode(utf8.decode(r.bodyBytes));
     } catch (_) {
+      // Déjà connecté : page d'un Wi-Fi public ou de l'hébergeur en panne. On réessaiera, la vente reste en attente.
+      if (_jeton != null) throw HorsLigne();
       throw Refus('Cette adresse ne mène pas à la boutique.');
     }
     if (r.statusCode < 300) return j;
@@ -273,8 +307,10 @@ class Boutique extends ChangeNotifier {
       final erreurs = j['errors'] as Map<String, dynamic>?;
       throw Refus(erreurs == null || erreurs.isEmpty ? j['message'] : erreurs.values.first[0]);
     }
-    if (r.statusCode == 429) throw Refus('Trop d\'essais. Attends une minute.');
+    if (r.statusCode == 429 && chemin == 'connexion') throw Refus('Trop d\'essais. Attends une minute.');
     if (r.statusCode >= 500) throw HorsLigne(); // panne du serveur : on réessaiera
+    // Pendant une mise à jour, une adresse peut manquer un moment : ce n'est pas un refus de la vente
+    if (_jeton != null && chemin == 'ventes') throw HorsLigne();
     throw Refus('Le serveur a refusé la demande (erreur ${r.statusCode}).');
   }
 
@@ -307,6 +343,31 @@ class Boutique extends ChangeNotifier {
       // Connexion expirée : l'écran de connexion s'affiche de lui-même
     } finally {
       _envoi = false;
+      notifyListeners();
+    }
+  }
+
+  /// Les produits que montre la cloche, les épuisés d'abord.
+  List<Produit> get aRefaire => [
+    for (final p in produits)
+      if (p.stockBas || stockDe(p) == 0) p,
+  ]..sort((a, b) => stockDe(a).compareTo(stockDe(b)));
+
+  /// Chaque minute, application ouverte : du nouveau dans le stock, ou une nouvelle version ?
+  Future<void> surveiller() async {
+    if (!connecte) return;
+    try {
+      final a = await _demander('GET', 'alertes') as List;
+      if (!connecte) return;
+      await signalerStock(_memoire, a, notifieur);
+      final ici = {for (final p in produits) if (p.stockBas) p.id: p.stock};
+      if (!mapEquals(ici, {for (final x in a) x['id'] as int: x['stock'] as int})) await actualiser();
+    } catch (_) {
+      // Boutique injoignable, ou pas encore mise à jour : la cloche garde ce qu'elle sait
+    }
+    final version = await chercherVersion(_memoire, _http, notifieur);
+    if (version != nouvelleVersion) {
+      nouvelleVersion = version;
       notifyListeners();
     }
   }
@@ -394,7 +455,7 @@ class Boutique extends ChangeNotifier {
     }
     panier.clear();
     notifyListeners();
-    if (v.id != null) unawaited(actualiser());
+    if (v.id != null) unawaited(actualiser().then((_) => surveiller()));
     return v;
   }
 

@@ -18,6 +18,11 @@
     </div>
 </div>
 
+@php($reprise = storage_path('app/reprise.txt'))
+@if (config('boutique.pc') && is_file($reprise) && filemtime($reprise) > now()->subDays(3)->timestamp)
+    <div class="alert alert-warning">{{ __('Le fichier des données était abîmé. La boutique a repris la sauvegarde du :date : vérifiez vos dernières ventes.', ['date' => file_get_contents($reprise)]) }}</div>
+@endif
+
 <div class="row g-4 mb-4">
     <div class="col-lg-5">
         <div class="caisse">

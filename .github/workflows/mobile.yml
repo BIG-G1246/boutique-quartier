@@ -18,6 +18,8 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      stable: ${{ steps.signature.outputs.stable }}
     defaults:
       run:
         working-directory: mobile
@@ -37,7 +39,24 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       # Le dépôt Maven refuse parfois les téléchargements trop rapprochés (erreur 429) : on attend, puis on reprend
-      - run: flutter build apk --release || (sleep 90 && flutter build apk --release)
+      # La clé de signature est dans le secret CLE_ANDROID. Sans elle, la clé de test change à chaque fabrication
+      # et Android refuse d'installer l'application par-dessus l'ancienne.
+      - name: Préparer la signature
+        id: signature
+        env:
+          CLE_ANDROID: ${{ secrets.CLE_ANDROID }}
+        run: |
+          if [ -z "$CLE_ANDROID" ]; then echo "::warning::Secret CLE_ANDROID absent : clé de test"; exit 0; fi
+          printf '%s' "${CLE_ANDROID#*:}" | base64 -d > "$RUNNER_TEMP/boutique.jks"
+          mdp="${CLE_ANDROID%%:*}"
+          echo "::add-mask::$mdp"
+          echo "CLE_ANDROID_FICHIER=$RUNNER_TEMP/boutique.jks" >> "$GITHUB_ENV"
+          echo "CLE_ANDROID_MOT_DE_PASSE=$mdp" >> "$GITHUB_ENV"
+          echo "stable=oui" >> "$GITHUB_OUTPUT"
+      - name: Fabriquer l'APK
+        env:
+          OPTIONS: --release --build-name=1.2.${{ github.run_number }} --build-number=${{ github.run_number }} --dart-define=VERSION=1.2.${{ github.run_number }}
+        run: flutter build apk $OPTIONS || (sleep 90 && flutter build apk $OPTIONS)
       - uses: actions/upload-artifact@v4
         with:
           name: boutique-de-quartier-apk
@@ -66,3 +85,9 @@ jobs:
             --target "$GITHUB_SHA" --title "Application Android" \
             --notes "Ouvre ce fichier sur un téléphone Android pour installer l'application. Guide : MISE_A_JOUR_V2.md"
       - run: gh release upload application-mobile Boutique-de-quartier.apk --clobber
+      # Les téléphones lisent ce fichier pour savoir qu'une nouvelle version existe.
+      # Seulement avec la vraie signature : sinon la mise à jour proposée ne s'installerait pas.
+      - if: needs.apk.outputs.stable == 'oui'
+        run: |
+          echo "1.2.${{ github.run_number }}" > version.txt
+          gh release upload application-mobile version.txt --clobber

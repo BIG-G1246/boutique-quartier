@@ -127,21 +127,97 @@ installer() {
 
 mettre_a_jour() {
     titre "Mise à jour de la boutique"
-    php artisan down --retry=60 || true
-    trap 'php artisan up || true' EXIT   # le site revient même si une étape échoue
+    AVANT=$(git rev-parse HEAD)
+    COPIE=""
+    php artisan down --retry=60 --render="errors::503" || true
+    trap revenir EXIT   # si une étape échoue, tout redevient comme avant
+
+    echo "Sauvegarde de la base..."
+    sauvegarder_base
     git pull --ff-only
     composer install --no-dev --optimize-autoloader --no-interaction --no-progress --quiet
-    php artisan migrate --force
     php artisan optimize:clear --quiet
+    BASE_TOUCHEE=oui
+    php artisan migrate --force
     php artisan optimize
+    php artisan up
+    verifier_site
+    trap - EXIT
+    rm -f "$ACCES"
     titre "La boutique est à jour."
+    echo "Sauvegarde gardée : $COPIE"
+}
+
+# Une valeur du fichier .env, lue par Laravel lui-même
+reglage() { php -r 'require "vendor/autoload.php"; echo Dotenv\Dotenv::createArrayBacked(getcwd())->load()[$argv[1]] ?? "";' "$1"; }
+
+# Écrit le mot de passe dans un fichier privé : il n'apparaît pas dans la liste des programmes
+acces_mysql() {
+    ACCES=$(mktemp)
+    chmod 600 "$ACCES"
+    local passe
+    passe=$(reglage DB_PASSWORD)
+    passe=${passe//\\/\\\\}; passe=${passe//\"/\\\"}
+    printf '[client]\nhost="%s"\nuser="%s"\npassword="%s"\n' "$(reglage DB_HOST)" "$(reglage DB_USERNAME)" "$passe" > "$ACCES"
+    BASE_NOM=$(reglage DB_DATABASE)
+}
+
+sauvegarder_base() {
+    local dossier=$HOME/sauvegardes-boutique
+    mkdir -p "$dossier"
+    chmod 700 "$dossier"
+    acces_mysql
+    local fichier
+    fichier=$dossier/boutique-$(date +%Y-%m-%d-%H%M%S).sql
+    mysqldump --defaults-extra-file="$ACCES" --single-transaction --no-tablespaces "$BASE_NOM" > "$fichier"
+    # Dernière ligne écrite par mysqldump : sans elle, la copie est incomplète
+    tail -n 1 "$fichier" | grep -q "Dump completed" || erreur "La sauvegarde est incomplète : mise à jour arrêtée."
+    COPIE=$fichier
+    # Les dix dernières suffisent
+    find "$dossier" -name 'boutique-*.sql' | sort -r | tail -n +11 | while read -r vieux; do rm -f "$vieux"; done
+}
+
+verifier_site() {
+    local adresse
+    adresse=$(reglage APP_URL)
+    curl -fsS --max-time 30 -o /dev/null "$adresse/up" && curl -fsS --max-time 30 -o /dev/null "$adresse/connexion" \
+        || { echo "Le site ne répond pas bien après la mise à jour."; return 1; }
+}
+
+# Remet l'ancien code et l'ancienne base
+revenir() {
+    trap - EXIT
+    set +e
+    printf '\n\033[1;31mLa mise à jour a échoué : retour à la version précédente.\033[0m\n' >&2
+    php artisan down --retry=60 --render="errors::503" 2> /dev/null
+    local bon=oui
+    if [ "$(git rev-parse HEAD)" != "$AVANT" ]; then
+        # --keep refuse d'effacer un fichier modifié à la main
+        git reset --quiet --keep "$AVANT" || bon=non
+        composer install --no-dev --optimize-autoloader --no-interaction --no-progress --quiet || bon=non
+    fi
+    if [ -n "${BASE_TOUCHEE:-}" ]; then
+        # Vide la base avant, sinon les tables ajoutées par la nouvelle version resteraient
+        php artisan db:wipe --force --quiet && mysql --defaults-extra-file="$ACCES" "$BASE_NOM" < "$COPIE" || bon=non
+    fi
+    php artisan optimize:clear --quiet
+    php artisan optimize --quiet || bon=non
+    if [ "$bon" = oui ]; then
+        php artisan up
+        echo "La boutique marche comme avant, sans perte. Garde le message d'erreur ci-dessus pour le montrer." >&2
+    else
+        echo "Le retour n'est pas complet : le site reste en pause." >&2
+        if [ -n "$COPIE" ]; then echo "Ta base est gardée dans $COPIE" >&2; fi
+    fi
+    rm -f "${ACCES:-}"
+    exit 1
 }
 
 # Tout est dans une fonction : bash la lit en entier avant que « git pull » remplace ce fichier
 principal() {
     cd "$(dirname "${BASH_SOURCE[0]}")/.."
     TEMOIN=storage/app/installation-terminee
-    for outil in php composer git; do
+    for outil in php composer git curl mysql mysqldump; do
         command -v "$outil" > /dev/null || erreur "« $outil » est introuvable sur ce serveur."
     done
     php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' || erreur "Il faut PHP 8.2 ou plus : change-le dans Environnement > PHP."

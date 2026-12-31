@@ -9,7 +9,7 @@
 <div class="container py-5">
 <article class="legal" lang="fr">
     <h1 class="mb-2">Politique de confidentialité</h1>
-    <p class="text-muted">Dernière mise à jour : 26 décembre 2026.</p>
+    <p class="text-muted">Dernière mise à jour : 30 décembre 2026.</p>
     @if (app()->getLocale() === 'ln') <p lang="ln">Mokanda oyo ezali kaka na lifalanse.</p> @endif
 
     <p>Cette page explique quelles données {{ config('app.name') }} enregistre et comment elles sont protégées. Elle suit la loi n° 29-2019 du 10 octobre 2019 portant protection des données à caractère personnel, en République du Congo.</p>
@@ -40,6 +40,7 @@
         <li>Le vendeur voit les produits, les ventes et les clients, mais pas les bénéfices ni la caisse.</li>
         <li>L'hébergeur du site garde les données pour la boutique, sans avoir le droit de les utiliser.</li>
         <li>Si un rappel est envoyé par WhatsApp, le numéro et le message passent par ce service.</li>
+        <li>Pour savoir si une nouvelle version existe, le programme du PC et l'application du téléphone interrogent GitHub, qui reçoit alors leur adresse IP. Aucune donnée de la boutique n'est envoyée.</li>
     </ul>
 
     <h2>5. Combien de temps</h2>
@@ -56,6 +57,7 @@
                 <tr><td>{{ config('session.cookie') }}</td><td>Nécessaire : garder la connexion ouverte</td><td>{{ intdiv(config('session.lifetime'), 60) }} heures sans activité</td></tr>
                 <tr><td>XSRF-TOKEN</td><td>Nécessaire : protéger les formulaires</td><td>{{ intdiv(config('session.lifetime'), 60) }} heures sans activité</td></tr>
                 <tr><td>ventes_attente et copies des pages</td><td>Nécessaire : vendre quand le réseau est coupé</td><td>Ventes : jusqu'à leur envoi. Pages : jusqu'à ce que vous effaciez les données du navigateur</td></tr>
+                <tr><td>alertes_vues</td><td>Nécessaire : ne pas répéter une notification de stock déjà montrée</td><td>Jusqu'à ce que vous l'effaciez</td></tr>
                 <tr><td>cookies</td><td>Nécessaire : retenir votre choix</td><td>Jusqu'à ce que vous l'effaciez</td></tr>
                 <tr><td>menu</td><td>Préférence : garder le menu replié ou déroulé. Pas enregistré si vous refusez</td><td>Jusqu'à ce que vous l'effaciez</td></tr>
             </tbody>

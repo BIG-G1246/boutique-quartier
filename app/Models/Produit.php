@@ -60,6 +60,11 @@ class Produit extends Model
         return $this->stock <= $this->seuil_alerte;
     }
 
+    public function etatStock(): string
+    {
+        return $this->stock <= 0 ? 'epuise' : ($this->stockBas() ? 'bas' : 'ok');
+    }
+
     public function lignes()
     {
         return $this->hasMany(LigneVente::class);

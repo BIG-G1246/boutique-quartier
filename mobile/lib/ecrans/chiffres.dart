@@ -12,10 +12,7 @@ class PageChiffres extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = b.chiffres;
-    final bas = [
-      for (final p in b.produits)
-        if (p.stockBas) p,
-    ];
+    final bas = b.aRefaire;
 
     Widget ligne(String titre, int montant, [Color? couleur]) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),

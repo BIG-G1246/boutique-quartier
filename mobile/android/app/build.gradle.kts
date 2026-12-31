@@ -4,12 +4,15 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val cleBoutique: String? = System.getenv("CLE_ANDROID_FICHIER")
+
 android {
     namespace = "cg.boutique.boutique_mobile"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37   // minimum demandé par flutter_local_notifications
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true   // demandé par flutter_local_notifications
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -29,11 +32,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (cleBoutique != null) {
+            create("boutique") {
+                storeFile = file(cleBoutique)
+                storePassword = System.getenv("CLE_ANDROID_MOT_DE_PASSE")
+                keyAlias = "boutique"
+                keyPassword = System.getenv("CLE_ANDROID_MOT_DE_PASSE")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Android n'accepte une mise à jour que si elle porte la même signature que l'application installée.
+            // La clé vient du secret GitHub CLE_ANDROID (voir mobile.yml). Sans elle : clé de test.
+            signingConfig = signingConfigs.getByName(if (cleBoutique != null) "boutique" else "debug")
         }
     }
 }
@@ -42,6 +56,10 @@ kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 flutter {

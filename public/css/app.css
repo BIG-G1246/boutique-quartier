@@ -110,6 +110,18 @@ form.carte.p-4 { padding: clamp(1rem, .5rem + 2vw, 2rem) !important; }
 .contenu { flex: 1; width: 100%; max-width: 1320px; margin: 0 auto; padding: clamp(1.1rem, .4rem + 2.6vw, 2.75rem); }
 .pied-app { padding: 1.2rem; text-align: center; font-size: .85rem; color: var(--brume-600); }
 
+/* ---------- Cloche ---------- */
+.barre-haut { justify-content: flex-end; width: 100%; max-width: 1320px; margin: 0 auto -1.6rem; padding: 1rem clamp(1.1rem, .4rem + 2.6vw, 2.75rem) 0; }
+.cloche-bouton { position: relative; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid var(--brume-200); border-radius: 50%; background: var(--blanc); color: var(--nuit-900); font-size: 1.25rem; }
+.cloche-nombre { position: absolute; top: -5px; right: -5px; min-width: 21px; height: 21px; padding: 0 5px; border-radius: 99px; background: var(--piment); color: var(--blanc); font-size: .74rem; font-weight: 700; line-height: 21px; text-align: center; }
+.barre-mobile .cloche { margin-left: auto; }
+.barre-mobile .cloche-bouton { border-color: transparent; background: var(--nuit-800); color: var(--blanc); }
+.cloche-panneau { width: min(360px, calc(100vw - 1.5rem)); max-height: 70vh; overflow-y: auto; padding: 1rem; border-color: var(--brume-200); border-radius: var(--rayon-m); box-shadow: var(--releve); font-weight: 400; }
+.cloche-ligne { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 44px; padding: .4rem 0; border-top: 1px solid var(--brume-200); color: var(--encre); text-decoration: none; }
+.cloche-ligne:hover { color: var(--nuit-600); }
+.badge-bas { background: var(--ambre-50); color: var(--ambre-texte); }
+.cloche-version { padding: .9rem; margin-bottom: .8rem; border-radius: var(--rayon-s); background: var(--nuit-50); }
+
 /* ---------- Téléphone ---------- */
 .barre-mobile { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: .7rem; padding: .7rem 1rem; padding-top: calc(.7rem + env(safe-area-inset-top)); background: var(--nuit-900); color: var(--blanc); font-weight: 650; }
 .offcanvas-menu { --bs-offcanvas-width: 290px; background: var(--nuit-900); }

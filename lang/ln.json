@@ -575,5 +575,16 @@
   "Ce site garde le nécessaire pour vous connecter et vendre hors ligne. Voulez-vous aussi qu'il retienne vos préférences d'affichage ? Aucune publicité, aucun pistage.": "Site oyo ebombaka oyo esengeli mpo na kokɔta mpe kotɛka soki réseau ezali te. Bolingi ebomba mpe ndenge bolingaka komona yango? Publicité te, kolandela bato te.",
   "En savoir plus": "Koyeba mingi",
   "Refuser": "Koboya",
-  "Accepter": "Kondima"
+  "Accepter": "Kondima",
+  "Notifications": "Bayebisi",
+  "Reste :n": "Etikali :n",
+  "Épuisé": "Esili",
+  ":n produits à refaire": "Biloko :n ya kozongisa",
+  "Tout est en ordre.": "Nyonso ezali malamu.",
+  "Activer les notifications": "Kofungola bayebisi",
+  "Les notifications sont bloquées. Autorisez-les dans les réglages du navigateur.": "Bayebisi ekangami. Pesa nzela na réglages ya navigateur.",
+  "Nouvelle version disponible": "Version ya sika ezali",
+  "Téléchargez le fichier, arrêtez la boutique, puis ouvrez-le. Vos données restent.": "Zwa fichier, kanga boutique, na nsima fungola yango. Makambo na yo ekotikala.",
+  "Télécharger": "Kozwa",
+  "Le fichier des données était abîmé. La boutique a repris la sauvegarde du :date : vérifiez vos dernières ventes.": "Fichier ya makambo ebebaki. Boutique ezongisi oyo ebombamaki na :date: talá lisusu botɛki na yo ya nsuka."
 }

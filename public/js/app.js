@@ -185,6 +185,70 @@ if (BOUTIQUE.utilisateur) {
     setInterval(() => { if (Attente.lire().length || document.documentElement.classList.contains('hors-ligne')) Attente.envoyer(); }, 30000);
 }
 
+/* Cloche : produits épuisés ou bientôt épuisés, et vraie notification quand il y a du nouveau */
+const Cloche = {
+    cle: 'alertes_vues',
+    alertes: BOUTIQUE.alertes,
+    // Sur le PC du Setup, c'est Boutique.exe qui prévient, même si cette page est fermée
+    possible: 'Notification' in window && 'serviceWorker' in navigator && isSecureContext && !BOUTIQUE.parWindows,
+    afficher() {
+        const nouvelle = document.querySelector('.cloche-version') ? 1 : 0;
+        const n = this.alertes.length + nouvelle;
+        document.querySelectorAll('.cloche-nombre').forEach(e => { e.textContent = n > 99 ? '99+' : n; e.hidden = !n; });
+        document.querySelectorAll('.cloche-vide').forEach(e => { e.hidden = n > 0; });
+        document.querySelectorAll('.cloche-activer').forEach(e => { e.hidden = !this.possible || Notification.permission !== 'default'; });
+        document.querySelectorAll('.cloche-bloquee').forEach(e => { e.hidden = !this.possible || Notification.permission !== 'denied'; });
+        document.querySelectorAll('.cloche-liste').forEach(liste => liste.replaceChildren(...this.alertes.map(a => {
+            const lien = document.createElement('a'), nom = document.createElement('span'), detail = document.createElement('span');
+            lien.className = 'cloche-ligne';
+            lien.href = a.adresse;
+            nom.textContent = a.nom;
+            detail.textContent = a.detail;
+            detail.className = 'badge ' + (a.etat === 'epuise' ? 'text-bg-danger' : 'badge-bas');
+            lien.append(nom, detail);
+            return lien;
+        })));
+    },
+    async prevenir() {
+        if (!this.possible || Notification.permission !== 'granted') return;
+        let vues = {};
+        try { vues = JSON.parse(localStorage.getItem(this.cle)) || {}; } catch (e) {}
+        // Nouveau : pas encore signalé, ou bas la dernière fois et maintenant épuisé
+        const neuves = this.alertes.filter(a => !vues[a.id] || (vues[a.id] === 'bas' && a.etat === 'epuise'));
+        try { localStorage.setItem(this.cle, JSON.stringify(Object.fromEntries(this.alertes.map(a => [a.id, a.etat])))); } catch (e) { return; }
+        if (!neuves.length) return;
+        const seule = neuves.length === 1;
+        const titre = seule ? neuves[0].nom : BOUTIQUE.textes.a_refaire.replace(':n', neuves.length);
+        const noms = neuves.slice(0, 5).map(a => a.nom + ' : ' + a.detail).join('\n') + (neuves.length > 5 ? '\n…' : '');
+        const sw = await navigator.serviceWorker.ready;
+        await sw.showNotification(titre, {
+            body: seule ? neuves[0].detail : noms, icon: BOUTIQUE.icone, tag: 'stock', renotify: true,
+            data: { adresse: neuves[0].adresse },
+        });
+    },
+    async verifier() {
+        try {
+            const r = await fetch(BOUTIQUE.surveiller, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+            if (!r.ok) return;
+            this.alertes = await r.json();
+            this.afficher();
+            await this.prevenir();
+        } catch (e) {
+            // Hors ligne : la cloche garde les dernières alertes connues
+        }
+    },
+};
+if (BOUTIQUE.surveiller) {
+    Cloche.afficher();
+    Cloche.prevenir().catch(() => {});
+    setInterval(() => Cloche.verifier(), 60000);
+    document.querySelectorAll('.cloche-activer').forEach(b => b.addEventListener('click', async () => {
+        await Notification.requestPermission();
+        Cloche.afficher();
+        Cloche.prevenir().catch(() => {});
+    }));
+}
+
 /* Pages gardées pour le hors ligne. Le navigateur ne l'autorise que sur https ou sur le PC lui-même. */
 const effacerPages = () => ('caches' in window ? caches.delete('boutique-pages') : Promise.resolve());
 if ('serviceWorker' in navigator) {
